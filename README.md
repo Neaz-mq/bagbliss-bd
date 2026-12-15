@@ -14,8 +14,7 @@
 <br/>
 
 [![License](https://img.shields.io/badge/License-Private-red?style=flat-square)](.)
-[![Status](https://img.shields.io/badge/Status-In_Development-yellow?style=flat-square)](.)
-[![Launch](https://img.shields.io/badge/Launch_Date-June_01_2026-E91E8C?style=flat-square)](.)
+[![Status](https://img.shields.io/badge/Status-Live_Demo-brightgreen?style=flat-square)](https://bagbliss-bd.vercel.app)
 [![Made in](https://img.shields.io/badge/Made_in-Bangladesh_🇧🇩-006A4E?style=flat-square)](.)
 
 <br/>
@@ -554,7 +553,7 @@ npm run start
 
 ## ⚠️ Known Gaps
 
-Verified by cloning the repository and running `npm install`, `tsc --noEmit`, `next build`, and `eslint` directly against the source (see conversation history for the full report). The app **builds and type-checks cleanly**, but the following gaps exist relative to what earlier documentation implied:
+The app type-checks and lints cleanly. Current known gaps:
 
 - No `.env.example` committed
 - No product review system yet (`Review` model doesn't exist; UI shows "Customer reviews coming soon")
