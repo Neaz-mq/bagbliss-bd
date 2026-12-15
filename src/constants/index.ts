@@ -138,13 +138,6 @@ export const SOCIAL_LINKS = {
   youtube: 'https://youtube.com/@bagblissbd',
 } as const
 
-// ── Contact ──────────────────────────────────
-export const CONTACT = {
-  phone: '+880 1XXX-XXXXXX',
-  email: 'hello@bagbliss.com.bd',
-  address: 'Dhaka, Bangladesh',
-} as const
-
 // ── SEO Defaults ─────────────────────────────
 export const SEO = {
   title: 'BagBliss BD — Premium Mini Crossbody Bags Bangladesh',
@@ -159,5 +152,4 @@ export const SEO = {
     'bagbliss',
     'ব্যাগ বাংলাদেশ',
   ],
-  ogImage: 'https://bagbliss.com.bd/og-image.jpg',
 } as const

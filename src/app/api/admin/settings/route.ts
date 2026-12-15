@@ -6,60 +6,61 @@ import mongoose, { Schema } from 'mongoose'
 
 // ── Settings Model ─────────────────────────────────────────────────────────
 const SettingsSchema = new Schema({
-  key:       { type: String, required: true, unique: true },
-  value:     { type: Schema.Types.Mixed },
+  key: { type: String, required: true, unique: true },
+  value: { type: Schema.Types.Mixed },
   updatedAt: { type: Date, default: Date.now },
 })
 
-const Settings = mongoose.models.Settings ||
-  mongoose.model('Settings', SettingsSchema)
+const Settings =
+  mongoose.models.Settings || mongoose.model('Settings', SettingsSchema)
 
 // ── Default settings ───────────────────────────────────────────────────────
 const DEFAULTS = {
   store: {
-    name:        'BagBliss BD',
-    tagline:     "Bangladesh's most trendy mini crossbody bag store",
-    email:       'hello@bagbliss.com.bd',
-    phone:       '+880 1XXX-XXXXXX',
-    address:     'Dhaka, Bangladesh',
-    currency:    'BDT',
+    name: 'BagBliss BD',
+    tagline: "Bangladesh's most trendy mini crossbody bag store",
+    email: process.env.STORE_EMAIL ?? '',
+    phone: process.env.STORE_PHONE ?? '',
+    address: 'Dhaka, Bangladesh',
+    currency: 'BDT',
     currencySymbol: '৳',
   },
   shipping: {
-    insideDhaka:    60,
-    outsideDhaka:   120,
-    freeThreshold:  1500,
-    expressExtra:   60,
+    insideDhaka: 60,
+    outsideDhaka: 120,
+    freeThreshold: 1500,
+    expressExtra: 60,
   },
   social: {
-    facebook:  'https://facebook.com/bagblissbd',
+    facebook: 'https://facebook.com/bagblissbd',
     instagram: 'https://instagram.com/bagblissbd',
-    youtube:   '',
-    tiktok:    '',
+    youtube: '',
+    tiktok: '',
   },
   notifications: {
-    newOrderEmail:    true,
-    lowStockAlert:    true,
+    newOrderEmail: true,
+    lowStockAlert: true,
     lowStockThreshold: 5,
-    customerEmails:   true,
+    customerEmails: true,
   },
   maintenance: {
     enabled: false,
     message: 'We are updating the store. Back shortly!',
   },
   payment: {
-    cod:         true,
-    bkash:       true,
-    nagad:       true,
-    card:        true,
+    cod: true,
+    bkash: true,
+    nagad: true,
+    card: true,
     bkashNumber: '',
     nagadNumber: '',
   },
   seo: {
-    metaTitle:       'BagBliss BD — Premium Mini Crossbody Bags Bangladesh',
-    metaDescription: "Bangladesh's most trendy mini crossbody bag store. Shop premium imported bags.",
+    metaTitle: 'BagBliss BD — Premium Mini Crossbody Bags Bangladesh',
+    metaDescription:
+      "Bangladesh's most trendy mini crossbody bag store. Shop premium imported bags.",
     googleAnalytics: '',
-    facebookPixel:   '',
+    facebookPixel: '',
   },
 }
 
@@ -75,7 +76,7 @@ export async function GET(req: NextRequest) {
 
   await connectDB()
 
-  const sp  = new URL(req.url).searchParams
+  const sp = new URL(req.url).searchParams
   const key = sp.get('key')
 
   if (key) {
@@ -107,7 +108,10 @@ export async function PATCH(req: NextRequest) {
   const { key, value } = await req.json()
 
   if (!key || value === undefined)
-    return NextResponse.json({ error: 'key and value required' }, { status: 400 })
+    return NextResponse.json(
+      { error: 'key and value required' },
+      { status: 400 }
+    )
 
   await Settings.findOneAndUpdate(
     { key },

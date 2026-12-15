@@ -17,38 +17,38 @@ const REVIEWERS: {
     name: 'Emily Wilson',
     avatar: 'https://randomuser.me/api/portraits/women/44.jpg',
     rating: 4,
-    comment: "Soft leather and solid stitching. I get compliments every time!",
+    comment: 'Soft leather and solid stitching. I get compliments every time!',
   },
   {
     name: 'Audie Dewey',
     avatar: 'https://randomuser.me/api/portraits/women/65.jpg',
     rating: 3,
-    comment: "Exactly like the photos. Sturdy zipper and a perfect fit!",
+    comment: 'Exactly like the photos. Sturdy zipper and a perfect fit!',
   },
   {
     name: 'David Williams',
     avatar: 'https://randomuser.me/api/portraits/men/32.jpg',
     rating: 5,
-    comment: "She absolutely loves it! Premium feel and beautiful color.",
+    comment: 'She absolutely loves it! Premium feel and beautiful color.',
     pinnedSlug: 'velvet-bow-evening-bag',
   },
   {
     name: 'Brittany Jones',
     avatar: 'https://randomuser.me/api/portraits/women/68.jpg',
     rating: 4,
-    comment: "Fits everything I need. The color is even better in person!",
+    comment: 'Fits everything I need. The color is even better in person!',
   },
   {
     name: 'Sarah Chen',
     avatar: 'https://randomuser.me/api/portraits/women/21.jpg',
     rating: 5,
-    comment: "Totally exceeded my expectations. Love the gold hardware!",
+    comment: 'Totally exceeded my expectations. Love the gold hardware!',
   },
   {
     name: 'Marcus Lee',
     avatar: 'https://randomuser.me/api/portraits/men/55.jpg',
     rating: 4,
-    comment: "Great quality for the price. Arrived earlier than expected!",
+    comment: 'Great quality for the price. Arrived earlier than expected!',
   },
 ]
 
@@ -147,7 +147,10 @@ function ReviewSkeleton() {
         <div className="cr-sk-circle" />
         <div style={{ flex: 1 }}>
           <div className="cr-sk-line cr-sk-line--name" />
-          <div className="cr-sk-line cr-sk-line--stars" style={{ marginTop: 8 }} />
+          <div
+            className="cr-sk-line cr-sk-line--stars"
+            style={{ marginTop: 8 }}
+          />
         </div>
       </div>
       <div className="cr-product-img-wrap">
@@ -155,7 +158,10 @@ function ReviewSkeleton() {
       </div>
       <div className="cr-comment-wrap">
         <div className="cr-sk-line cr-sk-line--text" />
-        <div className="cr-sk-line cr-sk-line--text" style={{ width: '70%', marginTop: 6 }} />
+        <div
+          className="cr-sk-line cr-sk-line--text"
+          style={{ width: '70%', marginTop: 6 }}
+        />
       </div>
     </div>
   )
@@ -263,9 +269,7 @@ export default function CustomerReview() {
     if (containerRef.current) setContainerW(containerRef.current.offsetWidth)
   }, [])
 
-  const items = isLoading
-    ? Array.from({ length: visibleCount })
-    : reviews
+  const items = isLoading ? Array.from({ length: visibleCount }) : reviews
 
   const maxIndex = Math.max(0, items.length - visibleCount)
   const goNext = () => setCurrent((c) => Math.min(c + 1, maxIndex))
@@ -276,9 +280,14 @@ export default function CustomerReview() {
   const isDragging = useRef(false)
   const [dragOffset, setDragOffset] = useState(0)
 
-  const onDragStart = (x: number) => { isDragging.current = true; startX.current = x }
-  const onDragMove  = (x: number) => { if (isDragging.current) setDragOffset(x - startX.current) }
-  const onDragEnd   = (x: number) => {
+  const onDragStart = (x: number) => {
+    isDragging.current = true
+    startX.current = x
+  }
+  const onDragMove = (x: number) => {
+    if (isDragging.current) setDragOffset(x - startX.current)
+  }
+  const onDragEnd = (x: number) => {
     if (!isDragging.current) return
     isDragging.current = false
     const dist = startX.current - x
@@ -287,9 +296,8 @@ export default function CustomerReview() {
     else if (dist < -50) goPrev()
   }
 
-  const cardWidth = containerW > 0
-    ? (containerW - GAP * (visibleCount - 1)) / visibleCount
-    : 0
+  const cardWidth =
+    containerW > 0 ? (containerW - GAP * (visibleCount - 1)) / visibleCount : 0
   const moveSize = cardWidth + GAP
 
   return (
@@ -348,7 +356,9 @@ export default function CustomerReview() {
           padding-top: 4px;
         }
 
-        .cr-nav-bottom { display: none; }
+        .cr-nav-bottom {
+          display: none;
+        }
 
         .cr-nav-btn {
           width: 52px;
@@ -383,7 +393,9 @@ export default function CustomerReview() {
           width: 100%;
           cursor: grab;
         }
-        .cr-slider:active { cursor: grabbing; }
+        .cr-slider:active {
+          cursor: grabbing;
+        }
 
         .cr-track {
           display: flex;
@@ -526,14 +538,21 @@ export default function CustomerReview() {
         }
 
         /* ── SKELETON ── */
-        .cr-skeleton { pointer-events: none; }
+        .cr-skeleton {
+          pointer-events: none;
+        }
 
         .cr-sk-circle {
           width: 52px;
           height: 52px;
           border-radius: 999px;
           flex-shrink: 0;
-          background: linear-gradient(90deg, #e8e4df 25%, #dedad4 50%, #e8e4df 75%);
+          background: linear-gradient(
+            90deg,
+            #e8e4df 25%,
+            #dedad4 50%,
+            #e8e4df 75%
+          );
           background-size: 200% 100%;
           animation: cr-shimmer 1.4s infinite;
         }
@@ -541,34 +560,61 @@ export default function CustomerReview() {
         .cr-sk-line {
           height: 13px;
           border-radius: 4px;
-          background: linear-gradient(90deg, #e8e4df 25%, #dedad4 50%, #e8e4df 75%);
+          background: linear-gradient(
+            90deg,
+            #e8e4df 25%,
+            #dedad4 50%,
+            #e8e4df 75%
+          );
           background-size: 200% 100%;
           animation: cr-shimmer 1.4s infinite;
         }
 
-        .cr-sk-line--name  { width: 120px; height: 15px; }
-        .cr-sk-line--stars { width: 90px; }
-        .cr-sk-line--text  { width: 90%; }
+        .cr-sk-line--name {
+          width: 120px;
+          height: 15px;
+        }
+        .cr-sk-line--stars {
+          width: 90px;
+        }
+        .cr-sk-line--text {
+          width: 90%;
+        }
 
         .cr-sk-img {
           width: 100%;
           height: 200px;
           border-radius: 4px;
-          background: linear-gradient(90deg, #e8e4df 25%, #dedad4 50%, #e8e4df 75%);
+          background: linear-gradient(
+            90deg,
+            #e8e4df 25%,
+            #dedad4 50%,
+            #e8e4df 75%
+          );
           background-size: 200% 100%;
           animation: cr-shimmer 1.4s infinite;
         }
 
         @keyframes cr-shimmer {
-          0%   { background-position: 200% 0; }
-          100% { background-position: -200% 0; }
+          0% {
+            background-position: 200% 0;
+          }
+          100% {
+            background-position: -200% 0;
+          }
         }
 
         /* ══ LARGE TABLET / SMALL DESKTOP (visibleCount = 3, 900–1400px) ══ */
         @media (max-width: 1399px) and (min-width: 901px) {
-          .cr-section { padding: 52px 0 70px; }
-          .cr-track { gap: 22px; }
-          .cr-card { min-height: 400px; }
+          .cr-section {
+            padding: 52px 0 70px;
+          }
+          .cr-track {
+            gap: 22px;
+          }
+          .cr-card {
+            min-height: 400px;
+          }
         }
 
         /* ══ TABLET (visibleCount = 2, 641–900px) ══
@@ -576,16 +622,30 @@ export default function CustomerReview() {
            here so it fell back to the 420px desktop card height meant
            for 4-up layouts, leaving the comment looking cramped/cut. */
         @media (max-width: 900px) and (min-width: 641px) {
-          .cr-section { padding: 48px 0 60px; }
-          .cr-track { gap: 18px; }
-          .cr-card { min-height: 360px; padding: 22px 18px 24px; }
-          .cr-product-img-wrap { height: 170px; margin-bottom: 16px; }
+          .cr-section {
+            padding: 48px 0 60px;
+          }
+          .cr-track {
+            gap: 18px;
+          }
+          .cr-card {
+            min-height: 360px;
+            padding: 22px 18px 24px;
+          }
+          .cr-product-img-wrap {
+            height: 170px;
+            margin-bottom: 16px;
+          }
         }
 
         /* ══ MOBILE (visibleCount = 1, <=640px) ══ */
         @media (max-width: 640px) {
-          .cr-section { padding: 40px 0 52px; }
-          .cr-container { padding: 0 1rem; }
+          .cr-section {
+            padding: 40px 0 52px;
+          }
+          .cr-container {
+            padding: 0 1rem;
+          }
 
           .cr-header {
             flex-direction: column;
@@ -596,9 +656,15 @@ export default function CustomerReview() {
             margin-bottom: 24px;
           }
 
-          .cr-title { font-size: clamp(1.5rem, 7vw, 2rem); }
-          .cr-subtitle { font-size: 0.82rem; }
-          .cr-nav { display: none; }
+          .cr-title {
+            font-size: clamp(1.5rem, 7vw, 2rem);
+          }
+          .cr-subtitle {
+            font-size: 0.82rem;
+          }
+          .cr-nav {
+            display: none;
+          }
 
           .cr-nav-bottom {
             display: flex;
@@ -608,8 +674,13 @@ export default function CustomerReview() {
             margin-top: 24px;
           }
 
-          .cr-nav-btn { width: 42px; height: 42px; }
-          .cr-track { gap: 0; }
+          .cr-nav-btn {
+            width: 42px;
+            height: 42px;
+          }
+          .cr-track {
+            gap: 0;
+          }
 
           .cr-card {
             border-radius: 0;
@@ -620,33 +691,65 @@ export default function CustomerReview() {
 
         /* ══ SMALL MOBILE ══ */
         @media (max-width: 420px) {
-          .cr-section { padding: 32px 0 44px; }
-          .cr-container { padding: 0 0.85rem; }
-          .cr-title { font-size: 1.4rem; }
-          .cr-subtitle { font-size: 0.78rem; }
-          .cr-nav-btn { width: 38px; height: 38px; }
-          .cr-nav-bottom { gap: 10px; margin-top: 18px; }
-          .cr-card { min-height: 300px; padding: 16px 12px 20px; }
-          .cr-name { font-size: 0.88rem; }
-          .cr-product-img-wrap { height: 140px; }
-          .cr-sk-img { height: 140px; }
+          .cr-section {
+            padding: 32px 0 44px;
+          }
+          .cr-container {
+            padding: 0 0.85rem;
+          }
+          .cr-title {
+            font-size: 1.4rem;
+          }
+          .cr-subtitle {
+            font-size: 0.78rem;
+          }
+          .cr-nav-btn {
+            width: 38px;
+            height: 38px;
+          }
+          .cr-nav-bottom {
+            gap: 10px;
+            margin-top: 18px;
+          }
+          .cr-card {
+            min-height: 300px;
+            padding: 16px 12px 20px;
+          }
+          .cr-name {
+            font-size: 0.88rem;
+          }
+          .cr-product-img-wrap {
+            height: 140px;
+          }
+          .cr-sk-img {
+            height: 140px;
+          }
         }
       `}</style>
 
       <section className="cr-section">
         <div className="cr-container">
-
           {/* Header */}
           <div className="cr-header">
             <div>
-              <h2 className="cr-title">Our customer review</h2>
-              <p className="cr-subtitle">Client say</p>
+              <h2 className="cr-title">What our customers say</h2>
+              <p className="cr-subtitle">Sample reviews (demo store)</p>
             </div>
             <div className="cr-nav">
-              <button className="cr-nav-btn" onClick={goPrev} disabled={current === 0} aria-label="Previous">
+              <button
+                className="cr-nav-btn"
+                onClick={goPrev}
+                disabled={current === 0}
+                aria-label="Previous"
+              >
                 <ChevronLeft size={20} />
               </button>
-              <button className="cr-nav-btn" onClick={goNext} disabled={current >= maxIndex} aria-label="Next">
+              <button
+                className="cr-nav-btn"
+                onClick={goNext}
+                disabled={current >= maxIndex}
+                aria-label="Next"
+              >
                 <ChevronRight size={20} />
               </button>
             </div>
@@ -668,17 +771,35 @@ export default function CustomerReview() {
               className="cr-track"
               style={{
                 transform: `translate3d(calc(-${current * moveSize}px + ${dragOffset}px), 0, 0)`,
-                transition: enableTransition ? 'transform 0.7s cubic-bezier(0.25,1,0.35,1)' : 'none',
+                transition: enableTransition
+                  ? 'transform 0.7s cubic-bezier(0.25,1,0.35,1)'
+                  : 'none',
               }}
             >
               {isLoading
                 ? Array.from({ length: visibleCount }).map((_, i) => (
-                    <div key={i} className="cr-slide" style={{ width: cardWidth || 280, minWidth: cardWidth || 280, maxWidth: cardWidth || 280 }}>
+                    <div
+                      key={i}
+                      className="cr-slide"
+                      style={{
+                        width: cardWidth || 280,
+                        minWidth: cardWidth || 280,
+                        maxWidth: cardWidth || 280,
+                      }}
+                    >
                       <ReviewSkeleton />
                     </div>
                   ))
                 : reviews.map((review) => (
-                    <div key={review.id} className="cr-slide" style={{ width: cardWidth || 280, minWidth: cardWidth || 280, maxWidth: cardWidth || 280 }}>
+                    <div
+                      key={review.id}
+                      className="cr-slide"
+                      style={{
+                        width: cardWidth || 280,
+                        minWidth: cardWidth || 280,
+                        maxWidth: cardWidth || 280,
+                      }}
+                    >
                       <ReviewCard review={review} />
                     </div>
                   ))}
@@ -687,14 +808,23 @@ export default function CustomerReview() {
 
           {/* Bottom nav: mobile only */}
           <div className="cr-nav-bottom">
-            <button className="cr-nav-btn" onClick={goPrev} disabled={current === 0} aria-label="Previous">
+            <button
+              className="cr-nav-btn"
+              onClick={goPrev}
+              disabled={current === 0}
+              aria-label="Previous"
+            >
               <ChevronLeft size={20} />
             </button>
-            <button className="cr-nav-btn" onClick={goNext} disabled={current >= maxIndex} aria-label="Next">
+            <button
+              className="cr-nav-btn"
+              onClick={goNext}
+              disabled={current >= maxIndex}
+              aria-label="Next"
+            >
               <ChevronRight size={20} />
             </button>
           </div>
-
         </div>
       </section>
     </>

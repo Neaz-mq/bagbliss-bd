@@ -5,23 +5,26 @@ import { Package, Shield, Home, RotateCw } from 'lucide-react'
 const FEATURES = [
   {
     icon: Package,
-    title: 'Express delivery',
-    description: 'Express delivery worldwide from our blog company',
+    title: 'Fast delivery',
+    description:
+      'Express delivery in 1–2 business days, anywhere in Bangladesh',
   },
   {
     icon: Shield,
     title: 'Safe payments',
-    description: 'Payment in without fees from $100 of purchase',
+    description:
+      'Pay with bKash, Nagad, card or cash on delivery, secured by SSLCommerz',
   },
   {
     icon: Home,
-    title: 'Shipping delivery',
-    description: 'Express delivery worldwide from our blog company',
+    title: 'Free shipping',
+    description: 'Free shipping on orders over ৳1,500',
   },
   {
     icon: RotateCw,
-    title: 'Free return',
-    description: 'Free return for 7 days for any order delivered in france',
+    title: 'Easy exchange',
+    description:
+      'Exchange within 3 days if the item is damaged or not as described',
   },
 ]
 

@@ -127,3 +127,28 @@ export async function cancelUnpaidOrder(
   )
   return true
 }
+
+/**
+ * ৩০ মিনিটের পুরনো unpaid অনলাইন-পেমেন্ট অর্ডার বাতিল করে স্টক ফেরত দেয়।
+ * Vercel-এর ফ্রি প্ল্যানে cron দিনে একবারই চলে, তাই নতুন অর্ডারের আগেও
+ * এটা ডাকা হয় — যাতে স্টক ২৪ ঘণ্টা আটকে না থাকে।
+ */
+export async function expireStaleOnlineOrders(limit = 200): Promise<{ checked: number; cancelled: number }> {
+  const cutoff = new Date(Date.now() - 30 * 60 * 1000)
+  const stale = await Order.find({
+    payment: 'sslcommerz',
+    paymentStatus: 'unpaid',
+    status: 'pending',
+    createdAt: { $lt: cutoff },
+    tranId: { $ne: null },
+  })
+    .select('tranId')
+    .limit(limit)
+    .lean<{ tranId: string }[]>()
+
+  let cancelled = 0
+  for (const o of stale) {
+    if (await cancelUnpaidOrder(o.tranId, 'cancelled')) cancelled++
+  }
+  return { checked: stale.length, cancelled }
+}

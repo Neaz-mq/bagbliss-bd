@@ -14,6 +14,7 @@ import {
   OrderError,
   type Reserved,
 } from '@/features/orders/buildOrder'
+import { expireStaleOnlineOrders } from '@/lib/paymentFlow'
 
 export async function POST(req: NextRequest) {
   let reserved: Reserved[] = []
@@ -45,6 +46,11 @@ export async function POST(req: NextRequest) {
     const priced = await priceOrder(input)
 
     // ── ৩. স্টক রিজার্ভ ───────────────────────────────────────────────
+    // পুরনো আটকে থাকা অর্ডারের স্টক আগে ফেরত আনা (ব্যর্থ হলেও অর্ডার চলবে)
+    await expireStaleOnlineOrders(20).catch((err) =>
+      console.error('[expire]', err)
+    )
+
     reserved = await reserveStock(priced.items)
 
     // ── ৪. Pending অর্ডার ─────────────────────────────────────────────
@@ -86,17 +92,23 @@ export async function POST(req: NextRequest) {
 
     const sslPayload = {
       tran_id: tranId,
-      total_amount: priced.total,          // ✅ সার্ভারের হিসাব
+      total_amount: priced.total, // ✅ সার্ভারের হিসাব
       currency: 'BDT',
       success_url: `${baseUrl}/api/payment/success`,
       fail_url: `${baseUrl}/api/payment/fail`,
       cancel_url: `${baseUrl}/api/payment/cancel`,
       ipn_url: `${baseUrl}/api/payment/ipn`,
-      product_name: priced.items.map((i) => i.name).join(', ').slice(0, 200),
+      product_name: priced.items
+        .map((i) => i.name)
+        .join(', ')
+        .slice(0, 200),
       product_category: 'Bags',
       product_profile: 'general',
       cus_name: input.shipping.fullName,
-      cus_email: input.shipping.email || 'customer@bagbliss.com.bd',
+      cus_email:
+        input.shipping.email ||
+        process.env.STORE_EMAIL ||
+        'customer@example.com',
       cus_phone: input.shipping.phone,
       cus_add1: input.shipping.address,
       cus_city: input.shipping.district,
@@ -171,6 +183,9 @@ export async function POST(req: NextRequest) {
     }
 
     console.error('[PAYMENT INITIATE]', err)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    )
   }
 }

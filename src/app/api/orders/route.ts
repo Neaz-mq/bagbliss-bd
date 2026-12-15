@@ -13,6 +13,7 @@ import {
   OrderError,
   type Reserved,
 } from '@/features/orders/buildOrder'
+import { expireStaleOnlineOrders } from '@/lib/paymentFlow'
 import { sendOrderEmails } from '@/lib/email'
 import { serverEmit } from '@/lib/socket'
 
@@ -45,7 +46,10 @@ export async function POST(req: NextRequest) {
     // `payment: 'bkash'` পাঠিয়ে টাকা না দিয়েই অর্ডার বানাতে পারত।
     if (input.payment !== 'cod') {
       return NextResponse.json(
-        { success: false, error: 'Online payments must go through the payment gateway' },
+        {
+          success: false,
+          error: 'Online payments must go through the payment gateway',
+        },
         { status: 400 }
       )
     }
@@ -54,6 +58,11 @@ export async function POST(req: NextRequest) {
     const priced = await priceOrder(input)
 
     // ── ৩. স্টক রিজার্ভ ───────────────────────────────────────────────
+    // পুরনো আটকে থাকা অর্ডারের স্টক আগে ফেরত আনা (ব্যর্থ হলেও অর্ডার চলবে)
+    await expireStaleOnlineOrders(20).catch((err) =>
+      console.error('[expire]', err)
+    )
+
     reserved = await reserveStock(priced.items)
 
     // ── ৪. অর্ডার তৈরি ────────────────────────────────────────────────
@@ -157,7 +166,10 @@ export async function GET(req: NextRequest) {
     }
 
     const sp = new URL(req.url).searchParams
-    const limit = Math.min(50, Math.max(1, parseInt(sp.get('limit') ?? '20') || 20))
+    const limit = Math.min(
+      50,
+      Math.max(1, parseInt(sp.get('limit') ?? '20') || 20)
+    )
     const page = Math.max(1, parseInt(sp.get('page') ?? '1') || 1)
 
     const [orders, total] = await Promise.all([
