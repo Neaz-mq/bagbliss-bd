@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import { Toaster } from 'react-hot-toast'
 import { SessionProvider } from 'next-auth/react'
 import ClientLayout from '@/components/layout/ClientLayout'
+import { SITE_URL } from '@/lib/site'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -21,11 +22,11 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'BagBliss BD' }],
   creator: 'BagBliss BD',
-  metadataBase: new URL('https://bagbliss.com.bd'),
+  metadataBase: new URL(SITE_URL),
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://bagbliss.com.bd',
+    url: SITE_URL,
     siteName: 'BagBliss BD',
     title: 'BagBliss BD — Premium Mini Crossbody Bags',
     description: "Bangladesh's most trendy mini crossbody bag store.",
@@ -47,8 +48,16 @@ export default function RootLayout({
       <head>
         {/* ⚡ ফন্ট ও ছবির সার্ভারে আগেই সংযোগ — CSS @import চেইনের বদলে সরাসরি লোড */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preconnect"
+          href="https://res.cloudinary.com"
+          crossOrigin="anonymous"
+        />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           rel="stylesheet"
