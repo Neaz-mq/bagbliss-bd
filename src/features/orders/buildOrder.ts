@@ -4,11 +4,7 @@ import Product from '@/models/Product'
 import { getDbUnitPrice } from '@/utils/pricing'
 
 // ── Server-side truth — ক্লায়েন্ট থেকে কখনো আসে না ────────────────────
-export const DELIVERY_FEES: Record<string, number> = {
-  standard: 60,
-  express: 120,
-}
-export const FREE_DELIVERY_THRESHOLD = 1500
+import { getDeliveryFee, getDeliveryZone } from '@/constants'
 const MAX_QTY_PER_ITEM = 10
 
 export const OrderInputSchema = z.object({
@@ -33,7 +29,13 @@ export const OrderInputSchema = z.object({
     district: z.string().trim().min(1).max(60),
     thana: z.string().trim().max(60).optional().default(''),
     address: z.string().trim().min(10).max(300),
-    postalCode: z.string().trim().max(12).optional().or(z.literal('')).default(''),
+    postalCode: z
+      .string()
+      .trim()
+      .max(12)
+      .optional()
+      .or(z.literal(''))
+      .default(''),
   }),
   delivery: z.enum(['standard', 'express']).default('standard'),
   payment: z.enum(['bkash', 'nagad', 'cod', 'sslcommerz', 'card']),
@@ -84,7 +86,10 @@ export function newAccessToken(): string {
  */
 export async function priceOrder(input: OrderInput): Promise<PricedOrder> {
   // একই প্রোডাক্ট+রং একাধিকবার এলে একত্র করা
-  const merged = new Map<string, { productId: string; quantity: number; color: string }>()
+  const merged = new Map<
+    string,
+    { productId: string; quantity: number; color: string }
+  >()
   for (const it of input.items) {
     const key = `${it.productId}::${it.color}`
     const prev = merged.get(key)
@@ -98,7 +103,9 @@ export async function priceOrder(input: OrderInput): Promise<PricedOrder> {
   const ids = [...new Set(input.items.map((i) => i.productId))]
 
   const docs = await Product.find({ _id: { $in: ids }, isActive: true })
-    .select('name price originalPrice isFlashSale flashSalePrice totalStock images colors')
+    .select(
+      'name price originalPrice isFlashSale flashSalePrice totalStock images colors'
+    )
     .lean()
 
   const byId = new Map(
@@ -133,13 +140,13 @@ export async function priceOrder(input: OrderInput): Promise<PricedOrder> {
         throw new OrderError(`Please choose a valid color for "${p.name}"`, 400)
       }
       if ((c.stock ?? 0) < quantity) {
-        throw new OrderError(`Only ${c.stock ?? 0} left of "${p.name}" (${color})`, 409)
+        throw new OrderError(
+          `Only ${c.stock ?? 0} left of "${p.name}" (${color})`,
+          409
+        )
       }
     } else if ((p.totalStock ?? 0) < quantity) {
-      throw new OrderError(
-        `Only ${p.totalStock ?? 0} left of "${p.name}"`,
-        409
-      )
+      throw new OrderError(`Only ${p.totalStock ?? 0} left of "${p.name}"`, 409)
     }
 
     const unitPrice = getDbUnitPrice(p)
@@ -155,8 +162,9 @@ export async function priceOrder(input: OrderInput): Promise<PricedOrder> {
     })
   }
 
-  const baseFee = DELIVERY_FEES[input.delivery] ?? DELIVERY_FEES.standard
-  const deliveryFee = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : baseFee
+  // ঢাকার ভেতরে/বাইরে district দেখে ঠিক হয় — চেকআউটের প্রিভিউও একই নিয়ম মানে
+  const zone = getDeliveryZone(input.shipping.district)
+  const deliveryFee = getDeliveryFee(input.delivery, zone, subtotal)
 
   return { items, subtotal, deliveryFee, total: subtotal + deliveryFee }
 }
@@ -183,13 +191,23 @@ export async function reserveStock(items: PricedItem[]): Promise<Reserved[]> {
       const res = await Product.updateOne(
         {
           _id: item.productId,
-          colors: { $elemMatch: { name: color, stock: { $gte: item.quantity } } },
+          colors: {
+            $elemMatch: { name: color, stock: { $gte: item.quantity } },
+          },
         },
-        { $inc: { 'colors.$.stock': -item.quantity, totalStock: -item.quantity } }
+        {
+          $inc: {
+            'colors.$.stock': -item.quantity,
+            totalStock: -item.quantity,
+          },
+        }
       )
       ok = res.modifiedCount === 1
       if (!ok) {
-        colorExists = !!(await Product.exists({ _id: item.productId, 'colors.name': color }))
+        colorExists = !!(await Product.exists({
+          _id: item.productId,
+          'colors.name': color,
+        }))
       }
     }
 
@@ -236,7 +254,10 @@ export async function adjustSold(
 ) {
   await Promise.all(
     items.map((i) =>
-      Product.updateOne({ _id: i.productId }, { $inc: { soldCount: sign * i.quantity } })
+      Product.updateOne(
+        { _id: i.productId },
+        { $inc: { soldCount: sign * i.quantity } }
+      )
     )
   ).catch((err) => console.error('[SOLD COUNT]', err))
 }

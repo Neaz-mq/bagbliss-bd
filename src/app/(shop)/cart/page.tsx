@@ -23,18 +23,11 @@ import {
   FREE_SHIPPING_THRESHOLD,
   SHIPPING_INSIDE_DHAKA,
   SHIPPING_OUTSIDE_DHAKA,
+  DELIVERY_TIMES,
+  getDeliveryFee,
+  type DeliveryZone,
 } from '@/constants'
 import toast from 'react-hot-toast'
-
-// ── Coupon codes (mock) ───────────────────────
-const VALID_COUPONS: Record<
-  string,
-  { type: 'percent' | 'fixed'; value: number }
-> = {
-  BAGBLISS10: { type: 'percent', value: 10 },
-  WELCOME50: { type: 'fixed', value: 50 },
-  NEWGIRL20: { type: 'percent', value: 20 },
-}
 
 // ── Helper: safely resolve selectedColor to a plain string ────────────
 // selectedColor may arrive as a string OR as a color object {name, hex, stock, _id}
@@ -169,11 +162,7 @@ function CartPageItem({
           <div className="cart-page-quantity">
             <button
               onClick={() =>
-                updateQuantity(
-                  item.product._id,
-                  colorName,
-                  item.quantity - 1
-                )
+                updateQuantity(item.product._id, colorName, item.quantity - 1)
               }
               className="cart-page-qty-btn"
               disabled={item.quantity <= 1}
@@ -184,11 +173,7 @@ function CartPageItem({
             <span className="cart-page-qty-value">{item.quantity}</span>
             <button
               onClick={() =>
-                updateQuantity(
-                  item.product._id,
-                  colorName,
-                  item.quantity + 1
-                )
+                updateQuantity(item.product._id, colorName, item.quantity + 1)
               }
               className="cart-page-qty-btn"
               aria-label="Increase"
@@ -229,17 +214,8 @@ export default function CartPage() {
   const router = useRouter()
   const { items, getSubtotal, clearCart } = useCartStore()
   const [isMounted, setIsMounted] = useState(false)
-  const [couponCode, setCouponCode] = useState('')
-  const [appliedCoupon, setAppliedCoupon] = useState<{
-    code: string
-    type: 'percent' | 'fixed'
-    value: number
-  } | null>(null)
-  const [couponError, setCouponError] = useState('')
-  const [isApplying, setIsApplying] = useState(false)
-  const [deliveryType, setDeliveryType] = useState<'inside' | 'outside'>(
-    'inside'
-  )
+  // শুধু আনুমানিক হিসাব — চেকআউটে district দেখে চূড়ান্ত চার্জ ঠিক হয়
+  const [deliveryType, setDeliveryType] = useState<DeliveryZone>('inside')
 
   useEffect(() => {
     const timer = setTimeout(() => setIsMounted(true), 0)
@@ -248,45 +224,8 @@ export default function CartPage() {
 
   const subtotal = isMounted ? getSubtotal() : 0
   const itemCount = isMounted ? items.reduce((t, i) => t + i.quantity, 0) : 0
-  const shippingFee =
-    subtotal >= FREE_SHIPPING_THRESHOLD
-      ? 0
-      : deliveryType === 'inside'
-        ? SHIPPING_INSIDE_DHAKA
-        : SHIPPING_OUTSIDE_DHAKA
-
-  const discountAmount = appliedCoupon
-    ? appliedCoupon.type === 'percent'
-      ? Math.round((subtotal * appliedCoupon.value) / 100)
-      : appliedCoupon.value
-    : 0
-
-  const total = subtotal + shippingFee - discountAmount
-
-  const handleApplyCoupon = async () => {
-    if (!couponCode.trim()) return
-    setIsApplying(true)
-    setCouponError('')
-
-    await new Promise((r) => setTimeout(r, 600))
-
-    const coupon = VALID_COUPONS[couponCode.toUpperCase()]
-    if (coupon) {
-      setAppliedCoupon({ code: couponCode.toUpperCase(), ...coupon })
-      toast.success(
-        `🎉 Coupon applied! ${coupon.type === 'percent' ? coupon.value + '% off' : CURRENCY_SYMBOL + coupon.value + ' off'}`
-      )
-      setCouponCode('')
-    } else {
-      setCouponError('Invalid coupon code. Try: BAGBLISS10')
-    }
-    setIsApplying(false)
-  }
-
-  const handleRemoveCoupon = () => {
-    setAppliedCoupon(null)
-    toast.success('Coupon removed')
-  }
+  const shippingFee = getDeliveryFee('standard', deliveryType, subtotal)
+  const total = subtotal + shippingFee
 
   if (!isMounted) return null
 
@@ -404,77 +343,6 @@ export default function CartPage() {
               </div>
             </div>
 
-            {/* Coupon Code */}
-            <div className="cart-page-coupon-card">
-              <h3 className="cart-page-coupon-title">
-                <Tag size={18} />
-                Have a Coupon Code?
-              </h3>
-
-              {appliedCoupon ? (
-                <div className="cart-page-coupon-applied">
-                  <div className="cart-page-coupon-applied-info">
-                    <span className="cart-page-coupon-code">
-                      {appliedCoupon.code}
-                    </span>
-                    <span className="cart-page-coupon-savings">
-                      {appliedCoupon.type === 'percent'
-                        ? `${appliedCoupon.value}% off`
-                        : `${CURRENCY_SYMBOL}${appliedCoupon.value} off`}
-                    </span>
-                  </div>
-                  <button
-                    onClick={handleRemoveCoupon}
-                    className="cart-page-coupon-remove"
-                  >
-                    <X size={14} />
-                    Remove
-                  </button>
-                </div>
-              ) : (
-                <div className="cart-page-coupon-form">
-                  <input
-                    type="text"
-                    placeholder="Enter coupon code"
-                    value={couponCode}
-                    onChange={(e) => {
-                      setCouponCode(e.target.value.toUpperCase())
-                      setCouponError('')
-                    }}
-                    onKeyDown={(e) => e.key === 'Enter' && handleApplyCoupon()}
-                    className={`cart-page-coupon-input ${couponError ? 'cart-coupon-error' : ''}`}
-                  />
-                  <button
-                    onClick={handleApplyCoupon}
-                    disabled={isApplying || !couponCode.trim()}
-                    className="cart-page-coupon-btn"
-                  >
-                    {isApplying ? (
-                      <span
-                        className="spinner"
-                        style={{
-                          width: '16px',
-                          height: '16px',
-                          borderTopColor: 'white',
-                        }}
-                      />
-                    ) : (
-                      'Apply'
-                    )}
-                  </button>
-                </div>
-              )}
-
-              {couponError && (
-                <p className="cart-page-coupon-error">{couponError}</p>
-              )}
-
-              <p className="cart-page-coupon-hint">
-                Try: <strong>BAGBLISS10</strong> for 10% off or{' '}
-                <strong>NEWGIRL20</strong> for 20% off
-              </p>
-            </div>
-
             {/* Delivery Options */}
             <div className="cart-page-delivery-card">
               <h3 className="cart-page-delivery-title">
@@ -495,7 +363,9 @@ export default function CartPage() {
                   </div>
                   <div className="cart-delivery-info">
                     <span className="cart-delivery-label">Inside Dhaka</span>
-                    <span className="cart-delivery-time">1–2 business days</span>
+                    <span className="cart-delivery-time">
+                      {DELIVERY_TIMES.standard.inside}
+                    </span>
                   </div>
                   <span className="cart-delivery-fee">
                     {subtotal >= FREE_SHIPPING_THRESHOLD
@@ -517,7 +387,9 @@ export default function CartPage() {
                   </div>
                   <div className="cart-delivery-info">
                     <span className="cart-delivery-label">Outside Dhaka</span>
-                    <span className="cart-delivery-time">3–5 business days</span>
+                    <span className="cart-delivery-time">
+                      {DELIVERY_TIMES.standard.outside}
+                    </span>
                   </div>
                   <span className="cart-delivery-fee">
                     {subtotal >= FREE_SHIPPING_THRESHOLD
@@ -548,27 +420,21 @@ export default function CartPage() {
                 <div className="cart-page-summary-row">
                   <span>
                     Delivery (
-                    {deliveryType === 'inside' ? 'Inside Dhaka' : 'Outside Dhaka'}
+                    {deliveryType === 'inside'
+                      ? 'Inside Dhaka'
+                      : 'Outside Dhaka'}
                     )
                   </span>
                   <span
-                    className={shippingFee === 0 ? 'cart-summary-free-text' : ''}
+                    className={
+                      shippingFee === 0 ? 'cart-summary-free-text' : ''
+                    }
                   >
                     {shippingFee === 0
                       ? 'FREE'
                       : `${CURRENCY_SYMBOL}${shippingFee}`}
                   </span>
                 </div>
-
-                {appliedCoupon && (
-                  <div className="cart-page-summary-row cart-page-summary-discount">
-                    <span>Coupon ({appliedCoupon.code})</span>
-                    <span>
-                      -{CURRENCY_SYMBOL}
-                      {discountAmount.toLocaleString()}
-                    </span>
-                  </div>
-                )}
 
                 <div className="cart-page-summary-divider" />
 
@@ -580,16 +446,10 @@ export default function CartPage() {
                   </span>
                 </div>
 
-                {discountAmount > 0 && (
-                  <div className="cart-page-savings">
-                    🎉 You&apos;re saving{' '}
-                    <strong>
-                      {CURRENCY_SYMBOL}
-                      {discountAmount.toLocaleString()}
-                    </strong>{' '}
-                    on this order!
-                  </div>
-                )}
+                <p className="cart-delivery-time" style={{ margin: 0 }}>
+                  Estimated. Final delivery charge is set by your district at
+                  checkout.
+                </p>
               </div>
 
               <button

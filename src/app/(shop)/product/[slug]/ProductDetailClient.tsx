@@ -464,7 +464,7 @@ export default function ProductDetailClient({
                 <Truck size={18} />
                 <div>
                   <p className="detail-trust-title">Fast Delivery</p>
-                  <p className="detail-trust-sub">2-4 days across BD</p>
+                  <p className="detail-trust-sub">1–4 days across BD</p>
                 </div>
               </div>
               <div className="detail-trust-item">
@@ -600,10 +600,10 @@ export default function ProductDetailClient({
                     <Truck size={28} color="#E91E8C" />
                     <h4>Delivery Information</h4>
                     <ul>
-                      <li>Inside Dhaka: 1-2 business days (৳60)</li>
-                      <li>Outside Dhaka: 3-5 business days (৳120)</li>
-                      <li>Free delivery on orders above ৳1500</li>
-                      <li>Express delivery available (+৳100)</li>
+                      <li>Inside Dhaka: 1–2 days (৳60)</li>
+                      <li>Outside Dhaka: 2–4 days (৳120)</li>
+                      <li>Free delivery on orders above ৳1,500</li>
+                      <li>Express available (+৳60, next day inside Dhaka)</li>
                     </ul>
                   </div>
                   <div className="shipping-card">
@@ -613,7 +613,7 @@ export default function ProductDetailClient({
                       <li>7-day hassle-free returns</li>
                       <li>Item must be unused with tags</li>
                       <li>Original packaging required</li>
-                      <li>Refund processed in 3-5 days</li>
+                      <li>Refund processed in 3–5 days</li>
                     </ul>
                   </div>
                   <div className="shipping-card">

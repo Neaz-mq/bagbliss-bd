@@ -591,7 +591,7 @@ export default function ShopClient({
                 ? `${totalCount} new styles added recently`
                 : filters.onSaleOnly
                   ? `${totalCount} bags on flash sale right now`
-                  : `${totalCount} styles in stock · delivered across Bangladesh in 2–4 days`}
+                  : `${totalCount} styles in stock · delivered across Bangladesh in 1–4 days`}
           </p>
         </div>
       </div>

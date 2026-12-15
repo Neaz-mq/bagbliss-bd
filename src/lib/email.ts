@@ -1,50 +1,46 @@
 import { Resend } from 'resend'
+import { getDeliveryLabel } from '@/constants'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
-export const FROM  = process.env.FROM_EMAIL  ?? 'onboarding@resend.dev'
+export const FROM = process.env.FROM_EMAIL ?? 'onboarding@resend.dev'
 export const ADMIN = process.env.ADMIN_EMAIL ?? 'neazmorshed666@gmail.com'
 
 export interface OrderEmailData {
-  orderNumber:   string
-  customerName:  string
+  orderNumber: string
+  customerName: string
   customerEmail: string
   items: {
-    name:      string
-    color:     string
-    quantity:  number
-    price:     number
-    image?:    string
+    name: string
+    color: string
+    quantity: number
+    price: number
+    image?: string
   }[]
   shipping: {
-    fullName:    string
-    phone:       string
-    address:     string
-    thana:       string
-    district:    string
-    division:    string
+    fullName: string
+    phone: string
+    address: string
+    thana: string
+    district: string
+    division: string
     postalCode?: string
   }
-  subtotal:    number
+  subtotal: number
   deliveryFee: number
-  total:       number
-  payment:     string
-  delivery:    string
-  orderNote?:  string
-  createdAt:   string
+  total: number
+  payment: string
+  delivery: string
+  orderNote?: string
+  createdAt: string
 }
 
 const PAYMENT_LABELS: Record<string, string> = {
-  cod:        'Cash on Delivery',
-  bkash:      'bKash',
-  nagad:      'Nagad',
-  card:       'Card Payment',
+  cod: 'Cash on Delivery',
+  bkash: 'bKash',
+  nagad: 'Nagad',
+  card: 'Card Payment',
   sslcommerz: 'Online Payment',
-}
-
-const DELIVERY_LABELS: Record<string, string> = {
-  standard: 'Standard (3–5 business days)',
-  express:  'Express (1–2 business days)',
 }
 
 // ── Send both emails ──────────────────────────────────────────────────────
@@ -60,10 +56,10 @@ export async function sendCustomerConfirmation(order: OrderEmailData) {
   if (!order.customerEmail) return
   try {
     await resend.emails.send({
-      from:    `BagBliss BD <${FROM}>`,
-      to:      order.customerEmail,
+      from: `BagBliss BD <${FROM}>`,
+      to: order.customerEmail,
       subject: `✅ Order Confirmed — #${order.orderNumber} | BagBliss BD`,
-      html:    buildCustomerEmail(order),
+      html: buildCustomerEmail(order),
     })
     console.log(`[EMAIL] Customer confirmation sent → ${order.customerEmail}`)
   } catch (err) {
@@ -75,10 +71,10 @@ export async function sendCustomerConfirmation(order: OrderEmailData) {
 export async function sendAdminOrderAlert(order: OrderEmailData) {
   try {
     await resend.emails.send({
-      from:    `BagBliss Alerts <${FROM}>`,
-      to:      ADMIN,
+      from: `BagBliss Alerts <${FROM}>`,
+      to: ADMIN,
       subject: `🛍️ New Order #${order.orderNumber} — ৳${order.total.toLocaleString()} | BagBliss BD`,
-      html:    buildAdminEmail(order),
+      html: buildAdminEmail(order),
     })
     console.log(`[EMAIL] Admin alert sent → ${ADMIN}`)
   } catch (err) {
@@ -148,16 +144,19 @@ function base(title: string, body: string): string {
 }
 
 function itemRows(items: OrderEmailData['items']): string {
-  return items.map(item => `
+  return items
+    .map(
+      (item) => `
     <tr>
       <td style="padding:14px 0;border-bottom:1px solid #f1f5f9;">
         <table width="100%" cellpadding="0" cellspacing="0">
           <tr>
             <td style="vertical-align:middle;width:60px;">
-              ${item.image
-                ? `<img src="${item.image}" width="50" height="50" alt="${item.name}"
+              ${
+                item.image
+                  ? `<img src="${item.image}" width="50" height="50" alt="${item.name}"
                      style="border-radius:10px;object-fit:cover;display:block;"/>`
-                : `<div style="width:50px;height:50px;background:rgba(233,30,140,0.08);
+                  : `<div style="width:50px;height:50px;background:rgba(233,30,140,0.08);
                      border-radius:10px;text-align:center;line-height:50px;font-size:22px;">👜</div>`
               }
             </td>
@@ -173,17 +172,21 @@ function itemRows(items: OrderEmailData['items']): string {
               <p style="font-size:15px;font-weight:800;color:#e91e8c;margin:0;">
                 ৳${(item.price * item.quantity).toLocaleString()}
               </p>
-              ${item.quantity > 1
-                ? `<p style="font-size:11px;color:#94a3b8;margin:2px 0 0;">
+              ${
+                item.quantity > 1
+                  ? `<p style="font-size:11px;color:#94a3b8;margin:2px 0 0;">
                      ৳${item.price.toLocaleString()} each
                    </p>`
-                : ''}
+                  : ''
+              }
             </td>
           </tr>
         </table>
       </td>
     </tr>
-  `).join('')
+  `
+    )
+    .join('')
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -283,12 +286,14 @@ function buildCustomerEmail(o: OrderEmailData): string {
             </p>
             <p style="font-size:13px;color:#64748b;margin:0 0 8px;">
               <strong style="color:#1e293b;display:block;margin-bottom:2px;">Delivery</strong>
-              ${DELIVERY_LABELS[o.delivery] ?? o.delivery}
+              ${getDeliveryLabel(o.delivery, o.shipping.district)}
             </p>
             <p style="font-size:13px;color:#64748b;margin:0;">
               <strong style="color:#1e293b;display:block;margin-bottom:2px;">Date</strong>
               ${new Date(o.createdAt).toLocaleDateString('en-US', {
-                day: 'numeric', month: 'long', year: 'numeric',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
               })}
             </p>
           </div>
@@ -296,13 +301,17 @@ function buildCustomerEmail(o: OrderEmailData): string {
       </tr>
     </table>
 
-    ${o.orderNote ? `
+    ${
+      o.orderNote
+        ? `
     <div style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);
       border-radius:12px;padding:14px 16px;margin-bottom:24px;">
       <p style="font-size:11px;font-weight:800;color:#b45309;text-transform:uppercase;
         letter-spacing:0.08em;margin:0 0 6px;">📝 Your Note</p>
       <p style="font-size:13px;color:#92400e;margin:0;">${o.orderNote}</p>
-    </div>` : ''}
+    </div>`
+        : ''
+    }
 
     <!-- CTA -->
     <div style="text-align:center;margin-bottom:28px;">
@@ -364,10 +373,24 @@ function buildAdminEmail(o: OrderEmailData): string {
     <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
       <tr>
         ${[
-          { label: 'Total',   value: `৳${o.total.toLocaleString()}`, color: '#e91e8c' },
-          { label: 'Items',   value: `${o.items.reduce((a, i) => a + i.quantity, 0)}`, color: '#6366f1' },
-          { label: 'Payment', value: PAYMENT_LABELS[o.payment] ?? o.payment, color: '#10b981' },
-        ].map(({ label, value, color }) => `
+          {
+            label: 'Total',
+            value: `৳${o.total.toLocaleString()}`,
+            color: '#e91e8c',
+          },
+          {
+            label: 'Items',
+            value: `${o.items.reduce((a, i) => a + i.quantity, 0)}`,
+            color: '#6366f1',
+          },
+          {
+            label: 'Payment',
+            value: PAYMENT_LABELS[o.payment] ?? o.payment,
+            color: '#10b981',
+          },
+        ]
+          .map(
+            ({ label, value, color }) => `
           <td style="padding:0 5px;text-align:center;">
             <div style="background:#f8fafc;border-radius:12px;padding:14px 10px;border:1px solid #f1f5f9;">
               <p style="font-size:10px;color:#94a3b8;margin:0 0 5px;font-weight:700;
@@ -375,7 +398,9 @@ function buildAdminEmail(o: OrderEmailData): string {
               <p style="font-size:15px;font-weight:800;color:${color};margin:0;">${value}</p>
             </div>
           </td>
-        `).join('')}
+        `
+          )
+          .join('')}
       </tr>
     </table>
 
@@ -388,9 +413,11 @@ function buildAdminEmail(o: OrderEmailData): string {
         ${o.shipping.fullName}
       </p>
       <p style="font-size:13px;color:#64748b;margin:0 0 3px;">📞 ${o.shipping.phone}</p>
-      ${o.customerEmail
-        ? `<p style="font-size:13px;color:#64748b;margin:0;">✉️ ${o.customerEmail}</p>`
-        : ''}
+      ${
+        o.customerEmail
+          ? `<p style="font-size:13px;color:#64748b;margin:0;">✉️ ${o.customerEmail}</p>`
+          : ''
+      }
     </div>
 
     <!-- Address -->
@@ -404,7 +431,7 @@ function buildAdminEmail(o: OrderEmailData): string {
         ${o.shipping.postalCode ? ` – ${o.shipping.postalCode}` : ''}
       </p>
       <p style="font-size:12px;color:#94a3b8;margin:8px 0 0;">
-        Delivery: ${DELIVERY_LABELS[o.delivery] ?? o.delivery}
+        Delivery: ${getDeliveryLabel(o.delivery, o.shipping.district)}
         ${o.deliveryFee === 0 ? ' (FREE)' : ` — ৳${o.deliveryFee}`}
       </p>
     </div>
@@ -429,13 +456,17 @@ function buildAdminEmail(o: OrderEmailData): string {
       </table>
     </div>
 
-    ${o.orderNote ? `
+    ${
+      o.orderNote
+        ? `
     <div style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);
       border-radius:12px;padding:14px 16px;margin-bottom:24px;">
       <p style="font-size:11px;font-weight:800;color:#b45309;text-transform:uppercase;
         letter-spacing:0.08em;margin:0 0 6px;">📝 Customer Note</p>
       <p style="font-size:13px;color:#92400e;margin:0;">${o.orderNote}</p>
-    </div>` : ''}
+    </div>`
+        : ''
+    }
 
     <!-- CTA -->
     <div style="text-align:center;">
@@ -449,5 +480,46 @@ function buildAdminEmail(o: OrderEmailData): string {
     </div>
   `
 
-  return base(`New Order #${o.orderNumber} — ৳${o.total.toLocaleString()}`, body)
+  return base(
+    `New Order #${o.orderNumber} — ৳${o.total.toLocaleString()}`,
+    body
+  )
+}
+// ── Password reset ────────────────────────────────────────────────────────
+// ⚠️ FROM_EMAIL অবশ্যই Resend-এ verify করা ডোমেইনের হতে হবে। onboarding@resend.dev
+// দিয়ে শুধু Resend অ্যাকাউন্টের মালিকের ঠিকানায় মেইল যায়, কাস্টমারের কাছে যায় না।
+export async function sendPasswordResetEmail(
+  to: string,
+  name: string,
+  resetUrl: string,
+  ttlMinutes: number
+) {
+  const safeName = escapeHtml(name.split(' ')[0] || 'there')
+  const safeUrl = escapeHtml(resetUrl)
+  await resend.emails.send({
+    from: `BagBliss BD <${FROM}>`,
+    to,
+    subject: 'Reset your BagBliss BD password',
+    text: `Hi ${name},\n\nWe received a request to reset your BagBliss BD password.\nOpen this link to choose a new one (valid for ${ttlMinutes} minutes):\n\n${resetUrl}\n\nIf you did not ask for this, you can ignore this email. Your password will not change.\n\nBagBliss BD`,
+    html: `
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1f2937;">
+  <h2 style="margin:0 0 16px;color:#E91E8C;">BagBliss BD</h2>
+  <p>Hi ${safeName},</p>
+  <p>We received a request to reset your password. Click the button below to choose a new one. This link is valid for ${ttlMinutes} minutes and can be used once.</p>
+  <p style="text-align:center;margin:28px 0;">
+    <a href="${safeUrl}" style="background:#E91E8C;color:#fff;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:bold;display:inline-block;">Reset password</a>
+  </p>
+  <p style="font-size:13px;color:#6b7280;">If the button does not work, copy this link into your browser:<br/><span style="word-break:break-all;">${safeUrl}</span></p>
+  <p style="font-size:13px;color:#6b7280;">If you did not ask for this, ignore this email. Your password will not change.</p>
+</div>`,
+  })
+}
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 }

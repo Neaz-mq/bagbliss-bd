@@ -11,15 +11,17 @@ declare global {
       accounts: {
         id: {
           initialize: (config: object) => void
-          prompt: (callback?: (n: {
-            isNotDisplayed: () => boolean
-            isSkippedMoment: () => boolean
-            isDismissedMoment: () => boolean
-            getMomentType: () => string
-            getNotDisplayedReason: () => string
-            getSkippedReason: () => string
-            getDismissedReason: () => string
-          }) => void) => void
+          prompt: (
+            callback?: (n: {
+              isNotDisplayed: () => boolean
+              isSkippedMoment: () => boolean
+              isDismissedMoment: () => boolean
+              getMomentType: () => string
+              getNotDisplayedReason: () => string
+              getSkippedReason: () => string
+              getDismissedReason: () => string
+            }) => void
+          ) => void
           cancel: () => void
           renderButton: (parent: HTMLElement, options: object) => void
         }
@@ -40,7 +42,7 @@ function suppressFedCMConsoleError() {
     if (
       msg.includes('GSI_LOGGER') ||
       msg.includes('FedCM') ||
-      msg.includes('NetworkError') && msg.includes('token')
+      (msg.includes('NetworkError') && msg.includes('token'))
     ) {
       return // swallow — known benign GSI internal error
     }
@@ -60,12 +62,15 @@ export default function GoogleOneTap() {
     suppressFedCMConsoleError()
   }, [])
 
-  const isAdmin    = pathname.startsWith('/admin')
-  const isAuthPage = pathname.startsWith('/login') ||
-                     pathname.startsWith('/register') ||
-                     pathname.startsWith('/forgot-password')
+  const isAdmin = pathname.startsWith('/admin')
+  const isAuthPage =
+    pathname.startsWith('/login') ||
+    pathname.startsWith('/register') ||
+    pathname.startsWith('/forgot-password') ||
+    pathname.startsWith('/reset-password')
 
-  const shouldShow = mounted && status === 'unauthenticated' && !isAdmin && !isAuthPage
+  const shouldShow =
+    mounted && status === 'unauthenticated' && !isAdmin && !isAuthPage
 
   useEffect(() => {
     if (!shouldShow) return
@@ -77,7 +82,11 @@ export default function GoogleOneTap() {
       return
     }
 
-    const handleCredentialResponse = async ({ credential }: { credential: string }) => {
+    const handleCredentialResponse = async ({
+      credential,
+    }: {
+      credential: string
+    }) => {
       try {
         const result = await signIn('google-one-tap', {
           credential,
@@ -135,23 +144,27 @@ export default function GoogleOneTap() {
     const SCRIPT_ID = 'google-gsi'
     // ⚡ পেজ ইন্টারঅ্যাকটিভ হওয়ার ৩ সেকেন্ড পরে Google স্ক্রিপ্ট লোড (প্রথম লোড দ্রুত রাখতে)
     const start = () => {
-    if (!document.getElementById(SCRIPT_ID)) {
-      const script = document.createElement('script')
-      script.id    = SCRIPT_ID
-      script.src   = 'https://accounts.google.com/gsi/client'
-      script.async = true
-      script.defer = true
-      script.onload = init
-      script.onerror = () => console.error('[GoogleOneTap] failed to load GSI script')
-      document.head.appendChild(script)
-    } else if (window.google?.accounts?.id) {
-      init()
-    } else {
-      const iv = setInterval(() => {
-        if (window.google?.accounts?.id) { clearInterval(iv); init() }
-      }, 100)
-      setTimeout(() => clearInterval(iv), 5000)
-    }
+      if (!document.getElementById(SCRIPT_ID)) {
+        const script = document.createElement('script')
+        script.id = SCRIPT_ID
+        script.src = 'https://accounts.google.com/gsi/client'
+        script.async = true
+        script.defer = true
+        script.onload = init
+        script.onerror = () =>
+          console.error('[GoogleOneTap] failed to load GSI script')
+        document.head.appendChild(script)
+      } else if (window.google?.accounts?.id) {
+        init()
+      } else {
+        const iv = setInterval(() => {
+          if (window.google?.accounts?.id) {
+            clearInterval(iv)
+            init()
+          }
+        }, 100)
+        setTimeout(() => clearInterval(iv), 5000)
+      }
     }
     const timer = setTimeout(start, 3000)
 

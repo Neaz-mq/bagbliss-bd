@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { CheckCircle2, ShoppingBag, Truck, MapPin } from 'lucide-react'
 import connectDB from '@/lib/mongodb'
 import Order from '@/models/Order'
-import { CURRENCY_SYMBOL } from '@/constants'
+import { CURRENCY_SYMBOL, getDeliveryLabel } from '@/constants'
 
 export const metadata: Metadata = {
   title: 'Order Confirmed',
@@ -45,7 +45,10 @@ type OrderView = {
   paymentStatus: string
 }
 
-export default async function OrderSuccessPage({ params, searchParams }: Props) {
+export default async function OrderSuccessPage({
+  params,
+  searchParams,
+}: Props) {
   const { id } = await params
   const { t } = await searchParams
 
@@ -102,8 +105,7 @@ export default async function OrderSuccessPage({ params, searchParams }: Props) 
 
         <p className="co-success-desc">
           Thank you, {o.shipping.fullName.split(' ')[0]}! Your order has been
-          placed. Expected delivery in{' '}
-          {o.delivery === 'express' ? '1–2' : '3–5'} business days.
+          placed. {getDeliveryLabel(o.delivery, o.shipping.district)}.
         </p>
 
         {/* ── Order meta ─────────────────────────────────────── */}
@@ -226,9 +228,7 @@ export default async function OrderSuccessPage({ params, searchParams }: Props) 
             }}
           >
             <Truck size={14} />
-            {o.delivery === 'express'
-              ? 'Express Delivery — 1–2 business days'
-              : 'Standard Delivery — 3–5 business days'}
+            {getDeliveryLabel(o.delivery, o.shipping.district)}
           </p>
         </div>
 
@@ -241,7 +241,13 @@ export default async function OrderSuccessPage({ params, searchParams }: Props) 
           </Link>
         </div>
 
-        <p style={{ marginTop: '1.25rem', fontSize: '0.78rem', color: '#9ca3af' }}>
+        <p
+          style={{
+            marginTop: '1.25rem',
+            fontSize: '0.78rem',
+            color: '#9ca3af',
+          }}
+        >
           Bookmark this page to check your order status anytime.
         </p>
       </div>

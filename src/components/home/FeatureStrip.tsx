@@ -1,13 +1,13 @@
 'use client'
 
 import { Package, Shield, Home, RotateCw } from 'lucide-react'
+import { FREE_SHIPPING_THRESHOLD, RETURN_DAYS } from '@/constants'
 
 const FEATURES = [
   {
     icon: Package,
     title: 'Fast delivery',
-    description:
-      'Express delivery in 1–2 business days, anywhere in Bangladesh',
+    description: 'Inside Dhaka in 1–2 days, rest of Bangladesh in 2–4 days',
   },
   {
     icon: Shield,
@@ -18,13 +18,12 @@ const FEATURES = [
   {
     icon: Home,
     title: 'Free shipping',
-    description: 'Free shipping on orders over ৳1,500',
+    description: `Free shipping on orders over ৳${FREE_SHIPPING_THRESHOLD.toLocaleString('en-US')}`,
   },
   {
     icon: RotateCw,
-    title: 'Easy exchange',
-    description:
-      'Exchange within 3 days if the item is damaged or not as described',
+    title: 'Easy returns',
+    description: `${RETURN_DAYS}-day returns on unused items with tags and original packaging`,
   },
 ]
 

@@ -87,8 +87,18 @@ function CartItem({
                 strokeLinecap="round"
                 fill="none"
               />
-              <rect x="10" y="32" width="60" height="48" rx="8" fill="#E91E8C" />
-              <path d="M10 48 Q40 36 70 48 L70 32 Q40 22 10 32 Z" fill="#b5156d" />
+              <rect
+                x="10"
+                y="32"
+                width="60"
+                height="48"
+                rx="8"
+                fill="#E91E8C"
+              />
+              <path
+                d="M10 48 Q40 36 70 48 L70 32 Q40 22 10 32 Z"
+                fill="#b5156d"
+              />
               <circle cx="40" cy="50" r="5" fill="#C9A84C" />
               <circle cx="40" cy="50" r="2.5" fill="#1A1A2E" />
             </svg>
@@ -160,9 +170,7 @@ export default function CartDrawer() {
 
   // Derived values — safe after mount
   const subtotal = isMounted ? getSubtotal() : 0
-  const itemCount = isMounted
-    ? items.reduce((t, i) => t + i.quantity, 0)
-    : 0
+  const itemCount = isMounted ? items.reduce((t, i) => t + i.quantity, 0) : 0
   const shippingFee =
     subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_INSIDE_DHAKA
   const total = subtotal + shippingFee
@@ -171,10 +179,7 @@ export default function CartDrawer() {
   // Close on outside click
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
-      if (
-        drawerRef.current &&
-        !drawerRef.current.contains(e.target as Node)
-      ) {
+      if (drawerRef.current && !drawerRef.current.contains(e.target as Node)) {
         closeCart()
       }
     }
@@ -290,7 +295,7 @@ export default function CartDrawer() {
                   key={`${item.product._id}-${
                     typeof item.selectedColor === 'string'
                       ? item.selectedColor
-                      : (item.selectedColor as ColorObject)?.name ?? ''
+                      : ((item.selectedColor as ColorObject)?.name ?? '')
                   }`}
                   item={item}
                 />
@@ -311,10 +316,8 @@ export default function CartDrawer() {
                 </span>
               </div>
               <div className="cart-summary-row">
-                <span>Delivery</span>
-                <span
-                  className={shippingFee === 0 ? 'cart-summary-free' : ''}
-                >
+                <span>Delivery (est., inside Dhaka)</span>
+                <span className={shippingFee === 0 ? 'cart-summary-free' : ''}>
                   {shippingFee === 0
                     ? 'FREE'
                     : `${CURRENCY_SYMBOL}${shippingFee}`}

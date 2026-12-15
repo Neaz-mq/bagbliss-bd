@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import type { FilterState } from './ShopClient'
+import { SHOP_CATEGORIES } from '@/constants/shopCategories'
 
 interface Props {
   filters: FilterState
@@ -14,17 +15,14 @@ interface Props {
   hideOnSaleFilter?: boolean
 }
 
-const CATEGORIES = [
-  { label: 'Mini Crossbody', count: 3 },
-  { label: 'Chain Strap', count: 2 },
-  { label: 'Leather', count: 2 },
-  { label: 'Canvas', count: 3 },
-  { label: 'Party & Evening', count: 2 },
-]
+// ক্যাটাগরি আসে একটাই জায়গা থেকে (shopCategories.ts)। আগে এখানে হাতে
+// লেখা count ছিল (3, 2, 2…) যা আসল প্রোডাক্টের সাথে মিলত না — তাই বাদ।
+const CATEGORIES = SHOP_CATEGORIES.map((c) => c.label)
 
+// ✅ FIX: আগে ৳999 দুই রেঞ্জেই পড়ত (max 999 আর min 999)। এখন কোনো ওভারল্যাপ নেই।
 const PRICE_RANGES = [
-  { label: 'Under ৳999', min: null, max: 999 },
-  { label: '৳999 – ৳1,499', min: 999, max: 1499 },
+  { label: 'Under ৳1,000', min: null, max: 999 },
+  { label: '৳1,000 – ৳1,499', min: 1000, max: 1499 },
   { label: '৳1,500 – ৳1,999', min: 1500, max: 1999 },
   { label: '৳2,000 & Above', min: 2000, max: null },
 ]
@@ -83,11 +81,10 @@ export default function ShopFilters({ filters, onChange }: Props) {
 
   return (
     <div className="shop-filters">
-
       {/* Category */}
       <FilterSection title="Category">
         <div className="shop-filter-list">
-          {CATEGORIES.map(({ label, count }) => (
+          {CATEGORIES.map((label) => (
             <label key={label} className="shop-filter-checkbox">
               <input
                 type="checkbox"
@@ -97,7 +94,6 @@ export default function ShopFilters({ filters, onChange }: Props) {
                 suppressHydrationWarning
               />
               <span className="shop-filter-check-label">{label}</span>
-              <span className="shop-filter-count">{count}</span>
             </label>
           ))}
         </div>
@@ -128,7 +124,10 @@ export default function ShopFilters({ filters, onChange }: Props) {
             placeholder="Min ৳"
             value={filters.priceMin ?? ''}
             onChange={(e) =>
-              onChange({ ...filters, priceMin: e.target.value ? Number(e.target.value) : null })
+              onChange({
+                ...filters,
+                priceMin: e.target.value ? Number(e.target.value) : null,
+              })
             }
             className="shop-price-input"
             suppressHydrationWarning
@@ -139,14 +138,16 @@ export default function ShopFilters({ filters, onChange }: Props) {
             placeholder="Max ৳"
             value={filters.priceMax ?? ''}
             onChange={(e) =>
-              onChange({ ...filters, priceMax: e.target.value ? Number(e.target.value) : null })
+              onChange({
+                ...filters,
+                priceMax: e.target.value ? Number(e.target.value) : null,
+              })
             }
             className="shop-price-input"
             suppressHydrationWarning
           />
         </div>
       </FilterSection>
-
     </div>
   )
 }

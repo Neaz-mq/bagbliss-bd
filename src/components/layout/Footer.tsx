@@ -27,14 +27,13 @@ const PRODUCT_LINKS = [
   { label: 'New Arrivals', href: ROUTES.newArrivals },
 ]
 
-// Every href below points to a page that exists in the project
-// (app/(shop)/*, app/(auth)/login) and to real SHOP_CATEGORIES values.
+// Help & policy pages: app/(shop)/contact, returns, terms, privacy
 const QUICK_LINKS = [
-  { label: 'Home', href: ROUTES.home },
+  { label: 'Contact Us', href: '/contact' },
+  { label: 'Returns & Refunds', href: '/returns' },
+  { label: 'Terms & Conditions', href: '/terms' },
+  { label: 'Privacy Policy', href: '/privacy' },
   { label: 'Flash Sale', href: ROUTES.flashSale },
-  { label: 'Canvas Bags', href: '/shop?category=canvas' },
-  { label: 'Party & Evening', href: '/shop?category=party' },
-  { label: 'Sign In', href: ROUTES.login },
 ]
 
 /**
@@ -567,10 +566,7 @@ export default function Footer() {
                       </span>
                       Cash on Delivery all over Bangladesh
                     </span>
-                    <a
-                      href="tel:+8801303660481"
-                      className="footer-info-item"
-                    >
+                    <a href="tel:+8801303660481" className="footer-info-item">
                       <span className="footer-info-icon">
                         <Phone size={15} />
                       </span>
@@ -590,7 +586,7 @@ export default function Footer() {
 
                 <FooterColumn title="My Account" links={ACCOUNT_LINKS} />
                 <FooterColumn title="Product" links={PRODUCT_LINKS} />
-                <FooterColumn title="Quick Links" links={QUICK_LINKS} />
+                <FooterColumn title="Help" links={QUICK_LINKS} />
               </div>
 
               <button
