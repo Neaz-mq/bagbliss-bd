@@ -4,6 +4,7 @@ import { Toaster } from 'react-hot-toast'
 import { SessionProvider } from 'next-auth/react'
 import ClientLayout from '@/components/layout/ClientLayout'
 import { SITE_URL } from '@/lib/site'
+import { getStoreContact } from '@/components/legal/LegalPage'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -72,7 +73,7 @@ export default function RootLayout({
               - /admin/* → renders children only (no Navbar/Footer/CartDrawer)
               - everything else → wraps with Navbar + CartDrawer + navbar-spacer + Footer
             */}
-            <ClientLayout>{children}</ClientLayout>
+            <ClientLayout contact={getStoreContact()}>{children}</ClientLayout>
           </Suspense>
         </SessionProvider>
         <Toaster

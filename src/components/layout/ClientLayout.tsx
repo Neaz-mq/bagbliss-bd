@@ -9,30 +9,28 @@ import dynamic from 'next/dynamic'
 import Topbar from './Topbar'
 
 // ⚡ প্রথম পেজ লোডে লাগে না — আলাদা chunk-এ, হাইড্রেশনের পরে লোড হবে
-const VisitorTracker = dynamic(() => import('@/components/VisitorTracker'), {
-  ssr: false,
-})
-const GoogleOneTap = dynamic(() => import('@/components/auth/GoogleOneTap'), {
-  ssr: false,
-})
-const ChatLauncher = dynamic(() => import('@/components/ui/ChatLauncher'), {
-  ssr: false,
-})
+const VisitorTracker = dynamic(() => import('@/components/VisitorTracker'), { ssr: false })
+const GoogleOneTap   = dynamic(() => import('@/components/auth/GoogleOneTap'), { ssr: false })
+const ChatLauncher   = dynamic(() => import('@/components/ui/ChatLauncher'), { ssr: false })
+
+// ফোন/ইমেইল আসে সার্ভারের env (STORE_PHONE, STORE_EMAIL) থেকে, root layout হয়ে
+export type StoreContact = { email: string; phone: string; whatsapp: string }
 
 export default function ClientLayout({
   children,
+  contact,
 }: {
   children: React.ReactNode
+  contact: StoreContact
 }) {
   const pathname = usePathname()
   const headerRef = useRef<HTMLDivElement>(null)
   const [headerH, setHeaderH] = useState<number | null>(null)
   const isAdmin = pathname.startsWith('/admin')
-  const isAuthPage =
-    pathname.startsWith('/login') ||
-    pathname.startsWith('/register') ||
-    pathname.startsWith('/forgot-password') ||
-    pathname.startsWith('/reset-password')
+  const isAuthPage = pathname.startsWith('/login') ||
+                     pathname.startsWith('/register') ||
+                     pathname.startsWith('/forgot-password') ||
+                     pathname.startsWith('/reset-password')
 
   const showChrome = !(isAdmin || isAuthPage)
 
@@ -60,7 +58,10 @@ export default function ClientLayout({
           used (instead of `sticky`) because it keeps working no matter what
           overflow rules exist on body/html. The spacer below reserves the
           same height so page content starts right under the header. */}
-      <div ref={headerRef} className="fixed inset-x-0 top-0 z-[100]">
+      <div
+        ref={headerRef}
+        className="fixed inset-x-0 top-0 z-[100]"
+      >
         <Topbar />
         <Navbar />
       </div>
@@ -85,9 +86,9 @@ export default function ClientLayout({
         }
       `}</style>
       {children}
-      <Footer />
+      <Footer contact={contact} />
       <CartDrawer />
-      <ChatLauncher />
+      <ChatLauncher whatsapp={contact.whatsapp} />
       <VisitorTracker />
     </>
   )

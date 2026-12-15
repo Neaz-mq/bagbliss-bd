@@ -11,6 +11,7 @@ import {
   ChevronDown,
 } from 'lucide-react'
 import { ROUTES } from '@/constants'
+import type { StoreContact } from '@/components/layout/ClientLayout'
 
 const ACCOUNT_LINKS = [
   { label: 'My Cart', href: ROUTES.cart },
@@ -85,7 +86,7 @@ function FooterColumn({
   )
 }
 
-export default function Footer() {
+export default function Footer({ contact }: { contact: StoreContact }) {
   const currentYear = new Date().getFullYear()
 
   const scrollToTop = () => {
@@ -566,21 +567,29 @@ export default function Footer() {
                       </span>
                       Cash on Delivery all over Bangladesh
                     </span>
-                    <a href="tel:+8801303660481" className="footer-info-item">
-                      <span className="footer-info-icon">
-                        <Phone size={15} />
-                      </span>
-                      +8801303660481
-                    </a>
-                    <a
-                      href="mailto:neazmorshed.cse@gmail.com"
-                      className="footer-info-item"
-                    >
-                      <span className="footer-info-icon">
-                        <Mail size={15} />
-                      </span>
-                      neazmorshed.cse@gmail.com
-                    </a>
+                    {/* Vercel env থেকে — Contact পেজের সাথে সবসময় এক থাকবে */}
+                    {contact.phone && (
+                      <a
+                        href={`tel:${contact.phone}`}
+                        className="footer-info-item"
+                      >
+                        <span className="footer-info-icon">
+                          <Phone size={15} />
+                        </span>
+                        {contact.phone}
+                      </a>
+                    )}
+                    {contact.email && (
+                      <a
+                        href={`mailto:${contact.email}`}
+                        className="footer-info-item"
+                      >
+                        <span className="footer-info-icon">
+                          <Mail size={15} />
+                        </span>
+                        {contact.email}
+                      </a>
+                    )}
                   </div>
                 </div>
 

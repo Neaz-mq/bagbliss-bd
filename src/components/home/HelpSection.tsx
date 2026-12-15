@@ -2,22 +2,34 @@
 
 import { Phone, Mail } from 'lucide-react'
 
-const CONTACT_ITEMS = [
-  {
-    icon: Phone,
-    title: 'Phone',
-    value: '+8801303660481',
-    href: 'tel:+8801303660481',
-  },
-  {
-    icon: Mail,
-    title: 'Email support',
-    value: 'neazmorshed.cse@gmail.com',
-    href: 'mailto:neazmorshed.cse@gmail.com',
-  },
-]
+import type { StoreContact } from '@/components/layout/ClientLayout'
 
-export default function HelpSection() {
+export default function HelpSection({ contact }: { contact: StoreContact }) {
+  // ফোন/ইমেইল আসে Vercel env (STORE_PHONE, STORE_EMAIL) থেকে
+  const CONTACT_ITEMS = [
+    contact.phone && {
+      icon: Phone,
+      title: 'Phone',
+      value: contact.phone,
+      href: `tel:${contact.phone}`,
+    },
+    contact.email && {
+      icon: Mail,
+      title: 'Email support',
+      value: contact.email,
+      href: `mailto:${contact.email}`,
+    },
+  ].filter(
+    (
+      x
+    ): x is {
+      icon: typeof Phone
+      title: string
+      value: string
+      href: string
+    } => !!x
+  )
+
   return (
     <>
       <style jsx global>{`
@@ -220,7 +232,9 @@ export default function HelpSection() {
         <div className="hs-container">
           <div className="hs-text">
             <h2 className="hs-title">We&apos;re always here to help</h2>
-            <p className="hs-subtitle">You can get help by choosing from any these options</p>
+            <p className="hs-subtitle">
+              You can get help by choosing from any these options
+            </p>
           </div>
 
           <div className="hs-contacts">
