@@ -153,3 +153,8 @@ export const SEO = {
     'ব্যাগ বাংলাদেশ',
   ],
 } as const
+
+// ── Ratings & sold counts ────────────────────
+// রিভিউ সিস্টেম এখনো তৈরি হয়নি, তাই seed ডেটার রেটিং, রিভিউ সংখ্যা আর
+// "sold" সংখ্যা সাইটে দেখানো বন্ধ। আসল রিভিউ সিস্টেম চালু হলে true করুন।
+export const SHOW_RATINGS = false

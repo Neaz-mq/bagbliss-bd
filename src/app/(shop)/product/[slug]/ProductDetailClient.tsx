@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import { useCartStore } from '@/store/cartStore'
 import { useWishlistStore } from '@/store/wishlistStore'
-import { CURRENCY_SYMBOL } from '@/constants'
+import { CURRENCY_SYMBOL, SHOW_RATINGS } from '@/constants'
 import { IProduct } from '@/types'
 import { getPricing } from '@/utils/pricing'
 import { categoryLabel } from '@/utils/category'
@@ -71,7 +71,9 @@ function normalizeImage(img: unknown, altText: string): NormalizedImage {
 }
 
 // ── Normalize raw DB document → IProduct shape ────────────────────────────
-export function normalizeProduct(raw: Record<string, unknown>): IProductWithImages {
+export function normalizeProduct(
+  raw: Record<string, unknown>
+): IProductWithImages {
   const hasDiscount =
     raw.originalPrice &&
     typeof raw.originalPrice === 'number' &&
@@ -149,14 +151,17 @@ export default function ProductDetailClient({
     () => product.colors[0]?.name ?? ''
   )
   const [quantity, setQuantity] = useState(1)
-  const [activeTab, setActiveTab] = useState<'description' | 'reviews' | 'shipping'>('description')
+  const [activeTab, setActiveTab] = useState<
+    'description' | 'reviews' | 'shipping'
+  >('description')
   const [isAdding, setIsAdding] = useState(false)
 
   const { addItem, openCart } = useCartStore()
   const { toggleItem, isWishlisted } = useWishlistStore()
 
   const selectedColor =
-    product.colors.find((c) => c.name === selectedColorName) ?? product.colors[0]
+    product.colors.find((c) => c.name === selectedColorName) ??
+    product.colors[0]
 
   if (!selectedColor) return null
 
@@ -195,7 +200,9 @@ export default function ProductDetailClient({
 
   const handleWishlist = () => {
     toggleItem(product._id)
-    toast.success(wishlisted ? 'Removed from wishlist' : '❤️ Added to wishlist!')
+    toast.success(
+      wishlisted ? 'Removed from wishlist' : '❤️ Added to wishlist!'
+    )
   }
 
   const handleShare = async () => {
@@ -217,9 +224,13 @@ export default function ProductDetailClient({
       <div className="breadcrumb-bar">
         <div className="container-bagbliss">
           <nav className="breadcrumb">
-            <Link href="/" className="breadcrumb-link">Home</Link>
+            <Link href="/" className="breadcrumb-link">
+              Home
+            </Link>
             <ChevronRight size={14} />
-            <Link href="/shop" className="breadcrumb-link">Shop</Link>
+            <Link href="/shop" className="breadcrumb-link">
+              Shop
+            </Link>
             <ChevronRight size={14} />
             <Link
               href={`/shop?category=${encodeURIComponent(product.category)}`}
@@ -257,7 +268,10 @@ export default function ProductDetailClient({
                 </span>
               )}
               {product.stock === 0 && (
-                <span className="detail-stock-badge" style={{ background: '#ef4444' }}>
+                <span
+                  className="detail-stock-badge"
+                  style={{ background: '#ef4444' }}
+                >
                   Out of Stock
                 </span>
               )}
@@ -269,25 +283,31 @@ export default function ProductDetailClient({
             {/* Name */}
             <h1 className="product-detail-name">{product.name}</h1>
 
-            {/* Rating Row */}
-            <div className="product-detail-rating">
-              <StarRating rating={product.ratings.average} />
-              <span className="detail-rating-avg">{product.ratings.average}</span>
-              <span className="detail-rating-count">
-                ({product.ratings.count} reviews)
-              </span>
-              <span className="detail-sold">· {product.soldCount} sold</span>
-            </div>
+            {/* Rating Row — আসল রিভিউ সিস্টেম চালু না হওয়া পর্যন্ত লুকানো */}
+            {SHOW_RATINGS && product.ratings.count > 0 && (
+              <div className="product-detail-rating">
+                <StarRating rating={product.ratings.average} />
+                <span className="detail-rating-avg">
+                  {product.ratings.average}
+                </span>
+                <span className="detail-rating-count">
+                  ({product.ratings.count} reviews)
+                </span>
+                <span className="detail-sold">· {product.soldCount} sold</span>
+              </div>
+            )}
 
             {/* Price — single source of truth */}
             <div className="product-detail-price">
               <span className="detail-price-current">
-                {CURRENCY_SYMBOL}{currentPrice.toLocaleString()}
+                {CURRENCY_SYMBOL}
+                {currentPrice.toLocaleString()}
               </span>
               {discountPercent > 0 && (
                 <>
                   <span className="detail-price-original">
-                    {CURRENCY_SYMBOL}{listPrice.toLocaleString()}
+                    {CURRENCY_SYMBOL}
+                    {listPrice.toLocaleString()}
                   </span>
                   <span className="detail-price-discount">
                     Save {discountPercent}%
@@ -307,7 +327,9 @@ export default function ProductDetailClient({
             <div className="detail-option-group">
               <div className="detail-option-header">
                 <span className="detail-option-label">Color:</span>
-                <span className="detail-option-value">{selectedColor.name}</span>
+                <span className="detail-option-value">
+                  {selectedColor.name}
+                </span>
               </div>
               <div className="detail-colors">
                 {product.colors.map((color) => (
@@ -386,12 +408,17 @@ export default function ProductDetailClient({
             <div className="detail-actions">
               <button
                 onClick={handleAddToCart}
-                disabled={isAdding || product.stock === 0 || selectedColor.stock === 0}
+                disabled={
+                  isAdding || product.stock === 0 || selectedColor.stock === 0
+                }
                 className="detail-add-cart-btn"
               >
                 {isAdding ? (
                   <>
-                    <span className="spinner" style={{ width: '18px', height: '18px' }} />
+                    <span
+                      className="spinner"
+                      style={{ width: '18px', height: '18px' }}
+                    />
                     Adding...
                   </>
                 ) : (
@@ -423,7 +450,9 @@ export default function ProductDetailClient({
             <button
               onClick={handleAddToCart}
               className="detail-buy-now-btn"
-              disabled={isAdding || product.stock === 0 || selectedColor.stock === 0}
+              disabled={
+                isAdding || product.stock === 0 || selectedColor.stock === 0
+              }
             >
               <Zap size={18} />
               Buy Now — Instant Checkout
@@ -460,7 +489,8 @@ export default function ProductDetailClient({
                 <div className="detail-meta-item">
                   <span className="detail-meta-label">Dimensions:</span>
                   <span className="detail-meta-value">
-                    {product.dimensions.length} × {product.dimensions.width} × {product.dimensions.height} cm
+                    {product.dimensions.length} × {product.dimensions.width} ×{' '}
+                    {product.dimensions.height} cm
                   </span>
                 </div>
               )}
@@ -500,7 +530,10 @@ export default function ProductDetailClient({
                 className={`detail-tab ${activeTab === tab ? 'detail-tab-active' : ''}`}
               >
                 {tab === 'description' && 'Description'}
-                {tab === 'reviews' && `Reviews (${product.ratings.count})`}
+                {tab === 'reviews' &&
+                  (SHOW_RATINGS
+                    ? `Reviews (${product.ratings.count})`
+                    : 'Reviews')}
                 {tab === 'shipping' && 'Shipping & Returns'}
               </button>
             ))}
@@ -530,19 +563,24 @@ export default function ProductDetailClient({
             {/* Reviews */}
             {activeTab === 'reviews' && (
               <div className="detail-reviews">
-                <div className="reviews-summary">
-                  <div className="reviews-avg">
-                    <span className="reviews-avg-number">
-                      {product.ratings.average}
-                    </span>
-                    <StarRating rating={product.ratings.average} size={24} />
-                    <span className="reviews-avg-count">
-                      {product.ratings.count} reviews
-                    </span>
+                {SHOW_RATINGS && (
+                  <div className="reviews-summary">
+                    <div className="reviews-avg">
+                      <span className="reviews-avg-number">
+                        {product.ratings.average}
+                      </span>
+                      <StarRating rating={product.ratings.average} size={24} />
+                      <span className="reviews-avg-count">
+                        {product.ratings.count} reviews
+                      </span>
+                    </div>
                   </div>
-                </div>
+                )}
 
-                <div className="reviews-empty" style={{ textAlign: 'center', padding: '48px 20px' }}>
+                <div
+                  className="reviews-empty"
+                  style={{ textAlign: 'center', padding: '48px 20px' }}
+                >
                   <div style={{ fontSize: 40, marginBottom: 12 }}>💬</div>
                   <p style={{ fontWeight: 600, marginBottom: 6 }}>
                     Customer reviews coming soon

@@ -7,7 +7,7 @@ import { Heart, ShoppingBag, Star, Eye } from 'lucide-react'
 import { useWishlistStore } from '@/store/wishlistStore'
 import { useCartStore } from '@/store/cartStore'
 import { IProduct } from '@/types'
-import { CURRENCY_SYMBOL } from '@/constants'
+import { CURRENCY_SYMBOL, SHOW_RATINGS } from '@/constants'
 import { getPricing } from '@/utils/pricing'
 import { categoryLabel } from '@/utils/category'
 import toast from 'react-hot-toast'
@@ -202,7 +202,7 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
           <h3 className="product-name">{product.name}</h3>
 
           {/* Rating */}
-          {product.ratings.count > 0 && (
+          {SHOW_RATINGS && product.ratings.count > 0 && (
             <div className="product-rating">
               <div className="product-stars">
                 {[1, 2, 3, 4, 5].map((star) => (

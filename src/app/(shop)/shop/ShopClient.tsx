@@ -17,7 +17,11 @@ import ShopFilters from './ShopFilters'
 import ShopActiveFilters from './ShopActiveFilters'
 import ShopProductCard from './ShopProductCard'
 import { getColorFamily } from './colorPalette'
-import { SHOP_CATEGORIES, categoryLabelToValue } from '@/constants/shopCategories'
+import {
+  SHOP_CATEGORIES,
+  categoryLabelToValue,
+} from '@/constants/shopCategories'
+import { SHOW_RATINGS } from '@/constants'
 
 // ── Types ─────────────────────────────────────────────────────────────────
 export interface ProductColor {
@@ -91,7 +95,8 @@ const SORT_OPTIONS = [
   { value: 'price_asc', label: 'Price: Low to High' },
   { value: 'price_desc', label: 'Price: High to Low' },
   { value: 'popular', label: 'Most Popular' },
-  { value: 'rating', label: 'Top Rated' },
+  // রেটিং লুকানো থাকলে "Top Rated" সাজানোও বন্ধ
+  ...(SHOW_RATINGS ? [{ value: 'rating', label: 'Top Rated' }] : []),
 ]
 
 // Exported so /new-arrivals (and the navbar's popular searches) can reuse
@@ -355,7 +360,13 @@ export default function ShopClient({
         setIsLoading(true)
         setError(null)
 
-        const url = buildApiUrl(currentPage, sort, searchQuery, filters, newOnly)
+        const url = buildApiUrl(
+          currentPage,
+          sort,
+          searchQuery,
+          filters,
+          newOnly
+        )
         const res = await fetch(url, { signal: controller.signal })
 
         if (!res.ok) throw new Error(`Server error: ${res.status}`)
@@ -410,7 +421,9 @@ export default function ShopClient({
       if (newFilters.inStockOnly) params.set('stock', 'in-stock')
       if (newSearch.trim()) params.set('search', newSearch.trim())
       const query = params.toString()
-      router.replace(`${basePath}${query ? `?${query}` : ''}`, { scroll: false })
+      router.replace(`${basePath}${query ? `?${query}` : ''}`, {
+        scroll: false,
+      })
     },
     [router, basePath]
   )
@@ -521,7 +534,11 @@ export default function ShopClient({
             }}
           >
             <Tag size={12} />
-            {newOnly ? 'Just Landed' : filters.onSaleOnly ? 'Flash Sale' : 'Our Collection'}
+            {newOnly
+              ? 'Just Landed'
+              : filters.onSaleOnly
+                ? 'Flash Sale'
+                : 'Our Collection'}
           </div>
 
           <h1
@@ -838,7 +855,9 @@ export default function ShopClient({
                 <div className="shop-empty-icon">
                   <ShoppingBag size={40} strokeWidth={1.5} />
                 </div>
-                <h3 className="shop-empty-title">Couldn&apos;t load the shop</h3>
+                <h3 className="shop-empty-title">
+                  Couldn&apos;t load the shop
+                </h3>
                 <p className="shop-empty-subtitle">{error}</p>
                 <button
                   type="button"
@@ -889,7 +908,9 @@ export default function ShopClient({
                 <button
                   type="button"
                   onClick={
-                    mode === 'shop' ? clearAllFilters : () => router.push('/shop')
+                    mode === 'shop'
+                      ? clearAllFilters
+                      : () => router.push('/shop')
                   }
                   className="btn-primary"
                   suppressHydrationWarning

@@ -10,6 +10,7 @@ import { IProduct } from '@/types'
 import toast from 'react-hot-toast'
 import type { Product } from './ShopClient'
 import type { MouseEvent } from 'react'
+import { SHOW_RATINGS } from '@/constants'
 
 interface Props {
   product: Product
@@ -22,15 +23,42 @@ const BagPlaceholder = ({ seed }: { seed: string }) => {
   const hues = ['#f9e4f0', '#fdf3e0', '#e8eaf6', '#e0f4ea', '#fff3e0']
   const bg = hues[seed.charCodeAt(0) % hues.length]
   return (
-    <div className="shop-card-placeholder" style={{ background: bg }} aria-hidden>
+    <div
+      className="shop-card-placeholder"
+      style={{ background: bg }}
+      aria-hidden
+    >
       <svg viewBox="0 0 120 130" fill="none" width="72" height="80">
         <path
           d="M38 52 Q38 28 60 28 Q82 28 82 52"
-          stroke="#C9A84C" strokeWidth="5" strokeLinecap="round" fill="none"
+          stroke="#C9A84C"
+          strokeWidth="5"
+          strokeLinecap="round"
+          fill="none"
         />
-        <rect x="18" y="52" width="84" height="64" rx="14" fill="#E91E8C" opacity="0.18" />
-        <rect x="18" y="52" width="84" height="64" rx="14" stroke="#E91E8C" strokeWidth="1.5" />
-        <path d="M18 72 Q60 56 102 72 L102 52 Q60 38 18 52 Z" fill="#E91E8C" opacity="0.12" />
+        <rect
+          x="18"
+          y="52"
+          width="84"
+          height="64"
+          rx="14"
+          fill="#E91E8C"
+          opacity="0.18"
+        />
+        <rect
+          x="18"
+          y="52"
+          width="84"
+          height="64"
+          rx="14"
+          stroke="#E91E8C"
+          strokeWidth="1.5"
+        />
+        <path
+          d="M18 72 Q60 56 102 72 L102 52 Q60 38 18 52 Z"
+          fill="#E91E8C"
+          opacity="0.12"
+        />
         <circle cx="60" cy="74" r="8" fill="#C9A84C" opacity="0.5" />
         <circle cx="60" cy="74" r="4" fill="#1A1A2E" opacity="0.3" />
       </svg>
@@ -44,7 +72,8 @@ function Stars({ rating }: { rating: number }) {
     <div className="shop-card-stars">
       {[1, 2, 3, 4, 5].map((s) => (
         <Star
-          key={s} size={11}
+          key={s}
+          size={11}
           fill={s <= Math.round(rating) ? '#C9A84C' : 'none'}
           color={s <= Math.round(rating) ? '#C9A84C' : '#d1d5db'}
         />
@@ -56,34 +85,34 @@ function Stars({ rating }: { rating: number }) {
 // ── Convert ShopClient.Product → IProduct ─────
 function toIProduct(p: Product): IProduct {
   return {
-    _id:              p._id,
-    name:             p.name,
-    slug:             p.slug,
-    description:      p.name,
+    _id: p._id,
+    name: p.name,
+    slug: p.slug,
+    description: p.name,
     shortDescription: p.name,
-    price:            p.originalPrice ?? p.price,
-    discountPrice:    p.originalPrice ? p.price : undefined,
-    category:         p.category,
-    tags:             p.tags ?? [],
+    price: p.originalPrice ?? p.price,
+    discountPrice: p.originalPrice ? p.price : undefined,
+    category: p.category,
+    tags: p.tags ?? [],
     colors: (p.colors ?? []).map((c) => ({
-      name:   c.name,
-      hex:    c.hex,
+      name: c.name,
+      hex: c.hex,
       images: [],
-      stock:  c.stock ?? p.stock,
+      stock: c.stock ?? p.stock,
     })),
     mainImage: {
-      url:          p.images?.[0] ?? '',
+      url: p.images?.[0] ?? '',
       cloudinaryId: '',
-      alt:          p.name,
+      alt: p.name,
     },
-    status:      'active',
-    isFeatured:  p.isFeatured  ?? false,
-    isFlashSale: p.isOnSale    ?? false,
-    soldCount:   p.reviewCount ?? 0,
-    stock:       p.stock,
+    status: 'active',
+    isFeatured: p.isFeatured ?? false,
+    isFlashSale: p.isOnSale ?? false,
+    soldCount: 0,
+    stock: p.stock,
     ratings: {
-      average: p.rating       ?? 0,
-      count:   p.reviewCount  ?? 0,
+      average: p.rating ?? 0,
+      count: p.reviewCount ?? 0,
     },
     createdAt: p.createdAt,
     updatedAt: p.createdAt,
@@ -136,37 +165,44 @@ function resolveHex(color: unknown): string {
 
 export default function ShopProductCard({ product, viewMode, index }: Props) {
   const [isHovered, setIsHovered] = useState(false)
-  const [isAdding,  setIsAdding]  = useState(false)
+  const [isAdding, setIsAdding] = useState(false)
 
-  const addItem    = useCartStore((s) => s.addItem)
-  const openCart   = useCartStore((s) => s.openCart)
+  const addItem = useCartStore((s) => s.addItem)
+  const openCart = useCartStore((s) => s.openCart)
   const toggleWish = useWishlistStore((s) => s.toggleItem)
   const inWishlist = useWishlistStore((s) => s.items.includes(product._id))
 
-  const handleAddToCart = (e: MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
+  const handleAddToCart = (
+    e: MouseEvent<HTMLButtonElement | HTMLAnchorElement>
+  ) => {
     e.preventDefault()
     e.stopPropagation()
     if (isAdding || product.stock === 0) return
 
     setIsAdding(true)
     addItem({
-      product:       toIProduct(product),
-      quantity:      1,
+      product: toIProduct(product),
+      quantity: 1,
       selectedColor: product.colors?.[0]?.name ?? 'Default',
-      price:         product.price,
+      price: product.price,
     })
     toast.success(`🛍️ ${product.name} added to cart!`)
-    setTimeout(() => { setIsAdding(false); openCart() }, 500)
+    setTimeout(() => {
+      setIsAdding(false)
+      openCart()
+    }, 500)
   }
 
   const handleWishlist = (e: MouseEvent<HTMLButtonElement>) => {
     e.preventDefault()
     e.stopPropagation()
     toggleWish(product._id)
-    toast.success(inWishlist ? 'Removed from wishlist' : '❤️ Added to wishlist!')
+    toast.success(
+      inWishlist ? 'Removed from wishlist' : '❤️ Added to wishlist!'
+    )
   }
 
-  const price    = `৳${product.price.toLocaleString('en-BD')}`
+  const price = `৳${product.price.toLocaleString('en-BD')}`
   const original = product.originalPrice
     ? `৳${product.originalPrice.toLocaleString('en-BD')}`
     : null
@@ -189,12 +225,14 @@ export default function ShopProductCard({ product, viewMode, index }: Props) {
             className="shop-list-img"
             seed={product._id}
             style={{
-              transform:  isHovered ? 'scale(1.06)' : 'scale(1)',
+              transform: isHovered ? 'scale(1.06)' : 'scale(1)',
               transition: 'transform 0.4s ease',
             }}
           />
           {product.isOnSale && product.discountPercent && (
-            <span className="shop-card-badge-sale">-{product.discountPercent}%</span>
+            <span className="shop-card-badge-sale">
+              -{product.discountPercent}%
+            </span>
           )}
         </Link>
 
@@ -204,17 +242,21 @@ export default function ShopProductCard({ product, viewMode, index }: Props) {
           <Link href={`/product/${product.slug}`} className="shop-list-name">
             {product.name}
           </Link>
-          {(product.rating ?? 0) > 0 && (
+          {SHOW_RATINGS && (product.rating ?? 0) > 0 && (
             <div className="shop-card-rating">
               <Stars rating={product.rating!} />
-              <span className="shop-card-review-count">({product.reviewCount ?? 0})</span>
+              <span className="shop-card-review-count">
+                ({product.reviewCount ?? 0})
+              </span>
             </div>
           )}
           <div className="shop-card-price-row">
             <span className="shop-card-price">{price}</span>
             {original && <span className="shop-card-original">{original}</span>}
             {product.isOnSale && product.discountPercent && (
-              <span className="shop-card-save">Save {product.discountPercent}%</span>
+              <span className="shop-card-save">
+                Save {product.discountPercent}%
+              </span>
             )}
           </div>
           {product.stock <= 5 && product.stock > 0 && (
@@ -231,7 +273,11 @@ export default function ShopProductCard({ product, viewMode, index }: Props) {
           >
             <Heart size={18} fill={inWishlist ? 'currentColor' : 'none'} />
           </button>
-          <Link href={`/product/${product.slug}`} className="shop-icon-btn" aria-label="View">
+          <Link
+            href={`/product/${product.slug}`}
+            className="shop-icon-btn"
+            aria-label="View"
+          >
             <Eye size={18} />
           </Link>
           <button
@@ -239,8 +285,16 @@ export default function ShopProductCard({ product, viewMode, index }: Props) {
             disabled={product.stock === 0 || isAdding}
             className="shop-list-cart-btn"
           >
-            {isAdding ? <span className="shop-spinner" /> : <ShoppingBag size={16} />}
-            {product.stock === 0 ? 'Out of Stock' : isAdding ? 'Adding…' : 'Add to Cart'}
+            {isAdding ? (
+              <span className="shop-spinner" />
+            ) : (
+              <ShoppingBag size={16} />
+            )}
+            {product.stock === 0
+              ? 'Out of Stock'
+              : isAdding
+                ? 'Adding…'
+                : 'Add to Cart'}
           </button>
         </div>
       </div>
@@ -256,7 +310,10 @@ export default function ShopProductCard({ product, viewMode, index }: Props) {
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Image block */}
-      <div className="shop-grid-img-container" style={{ position: 'relative', overflow: 'hidden' }}>
+      <div
+        className="shop-grid-img-container"
+        style={{ position: 'relative', overflow: 'hidden' }}
+      >
         <Link href={`/product/${product.slug}`} className="shop-grid-img-wrap">
           <ProductImage
             src={product.images?.[0] ?? ''}
@@ -265,7 +322,7 @@ export default function ShopProductCard({ product, viewMode, index }: Props) {
             className="shop-grid-img"
             seed={product._id}
             style={{
-              transform:  isHovered ? 'scale(1.07)' : 'scale(1)',
+              transform: isHovered ? 'scale(1.07)' : 'scale(1)',
               transition: 'transform 0.5s ease',
             }}
           />
@@ -277,7 +334,9 @@ export default function ShopProductCard({ product, viewMode, index }: Props) {
             <span className="shop-card-badge-featured">✨ Featured</span>
           )}
           {product.isOnSale && product.discountPercent && (
-            <span className="shop-card-badge-sale">-{product.discountPercent}%</span>
+            <span className="shop-card-badge-sale">
+              -{product.discountPercent}%
+            </span>
           )}
         </div>
 
@@ -289,7 +348,9 @@ export default function ShopProductCard({ product, viewMode, index }: Props) {
         )}
 
         {/* Hover actions */}
-        <div className={`shop-grid-actions ${isHovered ? 'shop-grid-actions-visible' : ''}`}>
+        <div
+          className={`shop-grid-actions ${isHovered ? 'shop-grid-actions-visible' : ''}`}
+        >
           <button
             onClick={handleWishlist}
             className={`shop-icon-btn ${inWishlist ? 'shop-icon-btn-active' : ''}`}
@@ -303,11 +364,17 @@ export default function ShopProductCard({ product, viewMode, index }: Props) {
             className="shop-icon-btn shop-icon-btn-cart"
             aria-label="Add to cart"
           >
-            {isAdding
-              ? <span className="shop-spinner shop-spinner-sm" />
-              : <ShoppingBag size={17} />}
+            {isAdding ? (
+              <span className="shop-spinner shop-spinner-sm" />
+            ) : (
+              <ShoppingBag size={17} />
+            )}
           </button>
-          <Link href={`/product/${product.slug}`} className="shop-icon-btn" aria-label="Quick view">
+          <Link
+            href={`/product/${product.slug}`}
+            className="shop-icon-btn"
+            aria-label="Quick view"
+          >
             <Eye size={17} />
           </Link>
         </div>
@@ -319,10 +386,12 @@ export default function ShopProductCard({ product, viewMode, index }: Props) {
         <Link href={`/product/${product.slug}`} className="shop-grid-name">
           {product.name}
         </Link>
-        {(product.rating ?? 0) > 0 && (
+        {SHOW_RATINGS && (product.rating ?? 0) > 0 && (
           <div className="shop-card-rating">
             <Stars rating={product.rating!} />
-            <span className="shop-card-review-count">({product.reviewCount ?? 0})</span>
+            <span className="shop-card-review-count">
+              ({product.reviewCount ?? 0})
+            </span>
           </div>
         )}
         <div className="shop-card-price-row">
@@ -366,11 +435,15 @@ export default function ShopProductCard({ product, viewMode, index }: Props) {
         className="shop-grid-atc-btn"
       >
         {isAdding ? (
-          <><span className="shop-spinner shop-spinner-sm" /> Adding…</>
+          <>
+            <span className="shop-spinner shop-spinner-sm" /> Adding…
+          </>
         ) : product.stock === 0 ? (
           'Out of Stock'
         ) : (
-          <><ShoppingBag size={15} /> Add to Cart</>
+          <>
+            <ShoppingBag size={15} /> Add to Cart
+          </>
         )}
       </button>
     </div>
