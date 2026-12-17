@@ -11,7 +11,11 @@ const Schema = z.object({
   password: z
     .string()
     .min(8, 'Password must be at least 8 characters')
-    .max(128, 'Password is too long'),
+    .max(128, 'Password is too long')
+    .regex(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
+      'Password must contain uppercase, lowercase and number'
+    ),
 })
 
 const INVALID_LINK =

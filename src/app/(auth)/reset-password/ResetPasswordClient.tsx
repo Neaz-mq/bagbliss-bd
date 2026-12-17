@@ -14,7 +14,11 @@ const schema = z
     password: z
       .string()
       .min(8, 'Password must be at least 8 characters')
-      .max(128, 'Password is too long'),
+      .max(128, 'Password is too long')
+      .regex(
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
+        'Password must contain uppercase, lowercase and number'
+      ),
     confirm: z.string(),
   })
   .refine((d) => d.password === d.confirm, {
@@ -127,7 +131,7 @@ export default function ResetPasswordClient() {
                       {...register('password')}
                       id="reset-password"
                       type={show ? 'text' : 'password'}
-                      placeholder="At least 8 characters"
+                      placeholder="8+ chars, upper, lower and number"
                       className={`form-input ${errors.password ? 'input-error' : ''}`}
                       autoComplete="new-password"
                       suppressHydrationWarning

@@ -67,11 +67,12 @@ const UserSchema = new Schema<IUserDocument>(
     email: {
       type: String,
       required: [true, 'Email is required'],
-      unique: true,          // ← this already creates the index automatically
+      unique: true, // ← this already creates the index automatically
       lowercase: true,
       trim: true,
       match: [
-        /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/,
+        // ✅ FIX: আগের regex .info, .studio-র মতো ৩ অক্ষরের বেশি ডোমেইন আটকে দিত
+        /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
         'Please enter a valid email',
       ],
     },
