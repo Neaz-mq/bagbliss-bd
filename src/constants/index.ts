@@ -2,8 +2,9 @@ export const APP_NAME = 'BagBliss BD'
 export const APP_URL = 'https://bagbliss.com.bd'
 export const SITE_NAME = 'BagBliss BD'
 export const SITE_URL = 'https://bagbliss.com.bd'
+// এক জায়গায় ট্যাগলাইন — footer, login পেজ আর SEO সবাই এটাই দেখায়
 export const APP_DESCRIPTION =
-  "Bangladesh's most trendy mini crossbody bag store"
+  'Trendy everyday bags, delivered across Bangladesh.'
 
 // ── Currency ─────────────────────────────────
 export const CURRENCY = 'BDT'
@@ -177,9 +178,9 @@ export const SOCIAL_LINKS = {
 
 // ── SEO Defaults ─────────────────────────────
 export const SEO = {
-  title: 'BagBliss BD — Premium Mini Crossbody Bags Bangladesh',
+  title: 'BagBliss BD — Trendy Bags in Bangladesh',
   description:
-    "Bangladesh's most trendy mini crossbody bag store. Premium imported bags at prices you'll love. Fast delivery across all 64 districts.",
+    'Mini crossbody, tote, leather and party bags at fair prices. Cash on delivery and fast delivery across all 64 districts.',
   keywords: [
     'mini crossbody bag bangladesh',
     'bags bd',

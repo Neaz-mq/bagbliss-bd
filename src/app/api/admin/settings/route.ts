@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server'
 import { auth } from '@/lib/auth'
 import connectDB from '@/lib/mongodb'
 import mongoose, { Schema } from 'mongoose'
+import { APP_DESCRIPTION } from '@/constants'
 
 // ── Settings Model ─────────────────────────────────────────────────────────
 const SettingsSchema = new Schema({
@@ -18,7 +19,7 @@ const Settings =
 const DEFAULTS = {
   store: {
     name: 'BagBliss BD',
-    tagline: "Bangladesh's most trendy mini crossbody bag store",
+    tagline: APP_DESCRIPTION,
     email: process.env.STORE_EMAIL ?? '',
     phone: process.env.STORE_PHONE ?? '',
     address: 'Dhaka, Bangladesh',
@@ -56,9 +57,9 @@ const DEFAULTS = {
     nagadNumber: '',
   },
   seo: {
-    metaTitle: 'BagBliss BD — Premium Mini Crossbody Bags Bangladesh',
+    metaTitle: 'BagBliss BD — Trendy Bags in Bangladesh',
     metaDescription:
-      "Bangladesh's most trendy mini crossbody bag store. Shop premium imported bags.",
+      'Shop mini crossbody, tote, leather and party bags with cash on delivery across Bangladesh.',
     googleAnalytics: '',
     facebookPixel: '',
   },

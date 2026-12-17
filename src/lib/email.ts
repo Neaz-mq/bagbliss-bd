@@ -108,7 +108,7 @@ function base(title: string, body: string): string {
               BagBliss BD
             </h1>
             <p style="color:rgba(255,255,255,0.55);font-size:13px;margin:6px 0 0;">
-              Bangladesh&apos;s most trendy mini crossbody bag store
+              Trendy everyday bags, delivered across Bangladesh
             </p>
           </td>
         </tr>

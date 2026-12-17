@@ -10,7 +10,7 @@ import {
   ArrowUp,
   ChevronDown,
 } from 'lucide-react'
-import { ROUTES } from '@/constants'
+import { ROUTES, APP_DESCRIPTION } from '@/constants'
 import type { StoreContact } from '@/components/layout/ClientLayout'
 
 const ACCOUNT_LINKS = [
@@ -556,8 +556,8 @@ export default function Footer({ contact }: { contact: StoreContact }) {
                   </Link>
 
                   <p className="footer-brand-desc">
-                    Bangladesh&apos;s most trendy mini crossbody bag store.
-                    Premium imported bags at prices you&apos;ll love.
+                    {APP_DESCRIPTION} Cash on delivery all over the
+                    country.
                   </p>
 
                   <div className="footer-info">

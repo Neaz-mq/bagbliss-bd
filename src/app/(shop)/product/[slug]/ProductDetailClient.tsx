@@ -18,7 +18,12 @@ import {
 } from 'lucide-react'
 import { useCartStore } from '@/store/cartStore'
 import { useWishlistStore } from '@/store/wishlistStore'
-import { CURRENCY_SYMBOL, SHOW_RATINGS } from '@/constants'
+import {
+  CURRENCY_SYMBOL,
+  SHOW_RATINGS,
+  RETURN_DAYS,
+  FREE_SHIPPING_THRESHOLD,
+} from '@/constants'
 import { IProduct } from '@/types'
 import { getPricing } from '@/utils/pricing'
 import { categoryLabel } from '@/utils/category'
@@ -548,13 +553,18 @@ export default function ProductDetailClient({
                     <p key={i}>{para}</p>
                   ))}
                 </div>
+                {/* আগে এখানে সব প্রোডাক্টে "Dust bag" আর "authenticity card" লেখা
+                    থাকত — সব ব্যাগের সাথে সেগুলো আসে না। এখন শুধু সত্যি তথ্য। */}
                 <div className="detail-features">
-                  <h4>What&apos;s Included:</h4>
+                  <h4>Why shop with us:</h4>
                   <ul>
-                    <li>✅ 1x {product.name}</li>
-                    <li>✅ Adjustable shoulder strap</li>
-                    <li>✅ Dust bag for storage</li>
-                    <li>✅ BagBliss authenticity card</li>
+                    <li>✅ Cash on delivery all over Bangladesh</li>
+                    <li>✅ Delivery in 1–4 days</li>
+                    <li>✅ {RETURN_DAYS}-day easy returns</li>
+                    <li>
+                      ✅ Free delivery over ৳
+                      {FREE_SHIPPING_THRESHOLD.toLocaleString('en-US')}
+                    </li>
                   </ul>
                 </div>
               </div>

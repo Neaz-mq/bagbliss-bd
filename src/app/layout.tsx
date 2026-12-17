@@ -4,18 +4,20 @@ import { Toaster } from 'react-hot-toast'
 import { SessionProvider } from 'next-auth/react'
 import ClientLayout from '@/components/layout/ClientLayout'
 import { SITE_URL } from '@/lib/site'
+import { APP_DESCRIPTION } from '@/constants'
 import { getStoreContact } from '@/components/legal/LegalPage'
 import './globals.css'
 
 export const metadata: Metadata = {
   title: {
-    default: 'BagBliss BD — Premium Mini Crossbody Bags',
+    default: 'BagBliss BD — Trendy Bags in Bangladesh',
     template: '%s | BagBliss BD',
   },
   description:
-    "Bangladesh's most trendy mini crossbody bag store. Shop premium imported bags with fast delivery across Bangladesh.",
+    'Shop mini crossbody, tote, leather and party bags with cash on delivery and fast delivery across Bangladesh.',
   keywords: [
     'mini crossbody bag bangladesh',
+    'tote bag bangladesh',
     'bags bd',
     'girls bag dhaka',
     'fashion bag bangladesh',
@@ -29,8 +31,8 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: SITE_URL,
     siteName: 'BagBliss BD',
-    title: 'BagBliss BD — Premium Mini Crossbody Bags',
-    description: "Bangladesh's most trendy mini crossbody bag store.",
+    title: 'BagBliss BD — Trendy Bags in Bangladesh',
+    description: APP_DESCRIPTION,
   },
   icons: {
     icon: '/favicon.svg',
